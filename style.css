@@ -86,7 +86,10 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .login{max-width:380px;margin:0 auto;padding:24px 20px}
 .login .btn{margin-top:14px}
 .qr{display:block;width:220px;height:220px;margin:0 auto 10px;border-radius:14px;border:1px solid var(--bd)}
-.mt{margin-top:8px}
+.mt{margin-top:8px}.mb{margin-bottom:12px}
+.lowt{color:#a14a06}.kinds .on .lowt{color:#ffd9a8}.kinds button:disabled{opacity:.55}
+.rrow>span{flex:1}.rrow .btn.ic{width:44px;min-height:44px}
+.two .btn{min-height:58px}
 .fish.x{font-size:17px;font-weight:600}
 .fish small{display:block;text-align:right;font-size:14px;font-weight:500;color:var(--mut)}
 .sum{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--bd);font-size:18px;font-weight:700}
@@ -97,8 +100,8 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .wtop b{overflow-wrap:anywhere;min-width:0}.wtop span{white-space:nowrap;font-weight:700}
 .item{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:10px;margin-bottom:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.two label{margin:0;font-size:14px;font-weight:600;color:var(--mut)}
-.two .field{margin-top:4px;padding:0 10px;color:var(--fg)}.two .field span{margin:0;font-size:14px;color:var(--mut)}.two .field input{font-weight:700}
+.two label{display:flex;flex-direction:column;justify-content:flex-end;margin:0;font-size:14px;font-weight:600;color:var(--mut)}
+.two .field{flex:none;margin-top:4px;padding:0 10px;color:var(--fg)}.two .field span{margin:0;font-size:14px;color:var(--mut)}.two .field input{font-weight:700}
 .rrow b small{text-align:right;font-weight:500}
 .per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .per button{min-height:46px;padding:2px;border-radius:13px;background:#fff;border:1.5px solid var(--bd);font-weight:600;font-size:15px}

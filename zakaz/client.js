@@ -11,11 +11,11 @@ const calm=()=>!ask&&!langOpen&&!/INPUT/.test(document.activeElement.tagName);
 
 async function pull(){if(busy)return;busy=true;const was=online;
   try{const r=await rpc('baliq_client_get',{p_ids:S.orders.map(o=>o.id)});online=true;
-    const sig=JSON.stringify([S.fish,S.tel,S.orders]);let say=null;
-    S.fish=[...r.fish,...r.extra];S.tel=r.tel;
+    const sig=JSON.stringify([S.fish,S.stock,S.tel,S.orders]);let say=null;
+    S.fish=[...r.fish,...r.extra];S.tel=r.tel;S.stock=r.stock;
     S.orders=S.orders.map(o=>{const n=r.orders.find(x=>x.id===o.id);if(n&&n.st!==o.st)say=n;return n||o});
     const gone=D.lines.some(l=>!fish(l.f)||fish(l.f).off);if(gone){D.lines=D.lines.filter(l=>fish(l.f)&&!fish(l.f).off);A.picked()}
-    if(sig!==JSON.stringify([S.fish,S.tel,S.orders])||!was){store();if(calm())render()}
+    if(sig!==JSON.stringify([S.fish,S.stock,S.tel,S.orders])||!was){store();if(calm())render()}
     if(say&&T['n_'+say.st]){toast(t('n_'+say.st,{n:say.no}),say.st==='del');beep()}}
   catch(e){online=false;if(was&&calm())render()}finally{busy=false}}
 let last=0;
@@ -39,9 +39,9 @@ function render(){const n=S.orders.filter(o=>o.st==='new'||o.st==='open').length
 async function send(){if(sending)return;const v=checkForm(true);if(!v)return;sending=true;D.bad=false;render();let err='e_net';
   try{const r=await rpc('baliq_client_order',{p_id:D.id,p_lines:v.lines,p_phone:v.phone,p_name:v.name});
     if(!r.err){S.orders=[{id:D.id,no:r.no,st:'new',lines:v.lines,at:Date.now()},...S.orders].slice(0,30);S.phone=v.phone;S.name=v.name;store();fresh();tab='mine';err=null;toast(t('sent',{n:r.no}));scrollTo(0,0)}
-    else err={many:'e_many',busy:'e_busy',fish:'e_off',price:'e_price'}[r.err]||'e_net'}
+    else err={many:'e_many',busy:'e_busy',fish:'e_off',price:'e_price',stock:'e_stock'}[r.err]||'e_net'}
   catch(e){}
-  sending=false;render();if(err){toast(t(err),1);if(err==='e_off'||err==='e_price')pull()}}
+  sending=false;render();if(err){toast(t(err),1);if(err==='e_off'||err==='e_price'||err==='e_stock')pull()}}
 /* Extras go only together with fish. */
 Object.assign(A,{send,picked:()=>{if(!hasFish())D.lines=[]},tab:v=>{tab=v;scrollTo(0,0);render()},lang:v=>{S.lang=v;langOpen=false;store();render()},
  ccl:v=>{const o=S.orders.find(x=>x.id===v);ask={m:t('q_ccl',{n:o.no}),b:t('ccl'),f:async()=>{render();

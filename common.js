@@ -47,6 +47,37 @@ no_:['Йўқ','Yo‘q','Нет','No'],
 set:['Созламалар','Sozlamalar','Настройки','Settings'],
 fishes:['Балиқ турлари','Baliq turlari','Виды рыбы','Fish list'],
 fish_h:['Ном фақат танланган тилда ўзгаради. Бошқа тилдагисини ёзиш учун юқорида тилни алмаштиринг.','Nom faqat tanlangan tilda o‘zgaradi. Boshqa tildagisini yozish uchun yuqorida tilni almashtiring.','Название меняется только на выбранном языке. Чтобы написать его на другом, переключите язык выше.','The name changes only in the selected language. To enter it in another one, switch the language above.'],
+ltr:['л','l','л','l'],
+left:['Қолди: {n}','Qoldi: {n}','Осталось {n}','{n} left'],
+out:['Тугади','Tugadi','Закончилось','Sold out'],
+e_left:['{f}: фақат {n} қолди','{f}: faqat {n} qoldi','{f}: осталось только {n}','{f}: only {n} left'],
+e_stock:['Бунча қолмади. Рўйхат янгиланди, миқдорни текширинг','Buncha qolmadi. Ro‘yxat yangilandi, miqdorni tekshiring','Столько уже нет. Список обновлён, проверьте количество','Not enough left. The list is updated, check the quantity'],
+stock:['Омбор','Ombor','Склад','Stock'],
+s_low:['Тугаяпти','Tugayapti','Заканчивается','Running low'],
+m_in:['Кирим','Kirim','Приход','Delivery'],
+m_adj:['Қайта санаш','Qayta sanash','Пересчёт','Recount'],
+goods:['Маҳсулот','Mahsulot','Товар','Item'],
+q_in:['Қанча келтирилди','Qancha keltirildi','Сколько принесли','Quantity delivered'],
+q_adj:['Аслида қанча қолди','Aslida qancha qoldi','Сколько осталось на самом деле','Quantity actually left'],
+adj_h:['Ҳали берилмаган буюртмаларга ажратилганини ҳисобга олманг. Дастур бўйича қолдиқ: {n}','Hali berilmagan buyurtmalarga ajratilganini hisobga olmang. Dastur bo‘yicha qoldiq: {n}','Не считайте то, что отложено на ещё не выданные заказы. По программе осталось: {n}','Leave out what is set aside for orders not handed over yet. Left by the app: {n}'],
+buy:['1 {u} учун харид нархи','1 {u} uchun xarid narxi','Цена закупки за 1 {u}','Purchase price per 1 {u}'],
+lim:['Эслатиш қолдиғи, {u}','Eslatish qoldig‘i, {u}','Напомнить при остатке, {u}','Remind when left, {u}'],
+por:['1 донада неча литр','1 donada necha litr','Литров в 1 шт','Litres in 1 pc'],
+no_mv:['Кирим ҳали ёзилмаган','Kirim hali yozilmagan','Приход ещё не записан','No delivery recorded yet'],
+hist:['Кирим ва қайта санаш тарихи','Kirim va qayta sanash tarixi','История прихода и пересчёта','Deliveries and recounts'],
+hist_0:['Биринчи киримни ёзинг, шундан кейин қолдиқ ўзи ҳисобланади','Birinchi kirimni yozing, shundan keyin qoldiq o‘zi hisoblanadi','Запишите первый приход, дальше остаток считается сам','Record the first delivery and the stock will be counted from then on'],
+s_in:['Кирим ёзилди: {f}, {n}','Kirim yozildi: {f}, {n}','Приход записан: {f}, {n}','Delivery recorded: {f}, {n}'],
+s_adj:['Қолдиқ тузатилди: {f}, {n}','Qoldiq tuzatildi: {f}, {n}','Остаток исправлен: {f}, {n}','Stock corrected: {f}, {n}'],
+s_mdel:['Ёзув ўчирилди: {f}, {n}','Yozuv o‘chirildi: {f}, {n}','Запись удалена: {f}, {n}','Entry deleted: {f}, {n}'],
+q_mv:['Ёзув ўчирилсинми: {f}, {n}? Қолдиқ қайта ҳисобланади.','Yozuv o‘chirilsinmi: {f}, {n}? Qoldiq qayta hisoblanadi.','Удалить запись: {f}, {n}? Остаток пересчитается.','Delete the entry: {f}, {n}? The stock will be recalculated.'],
+q_over:['Омборда буюртмадагидан кам: {f}. Барибир сақлансинми?','Omborda buyurtmadagidan kam: {f}. Baribir saqlansinmi?','На складе меньше, чем в заказе: {f}. Всё равно сохранить?','There is less in stock than in the order: {f}. Save anyway?'],
+e_item:['Маҳсулотни танланг','Mahsulotni tanlang','Выберите товар','Choose an item'],
+e_q:['Миқдорни рақам билан киритинг','Miqdorni raqam bilan kiriting','Укажите количество числом','Enter the quantity as a number'],
+e_buy:['Харид нархини киритинг','Xarid narxini kiriting','Укажите цену закупки','Enter the purchase price'],
+e_wait:['Аввал интернетга уланинг, қолдиқ янгиланиши керак','Avval internetga ulaning, qoldiq yangilanishi kerak','Сначала нужна связь, чтобы обновить остаток','A connection is needed first to refresh the stock'],
+e_por:['Бу маҳсулотнинг кирими бор, ўлчов бирлигини ўзгартириб бўлмайди','Bu mahsulotning kirimi bor, o‘lchov birligini o‘zgartirib bo‘lmaydi','По этому товару уже есть приход, менять единицу нельзя','This item already has deliveries, its unit cannot be changed'],
+r_buy:['Харид қилинди','Xarid qilindi','Закуплено','Purchased'],
+r_loss:['Қайта санашда камайди','Qayta sanashda kamaydi','Списано при пересчёте','Written off at recount'],
 sum:['сўм','so‘m','сум','soum'],
 pcs:['дона','dona','шт','pcs'],
 extra:['Қўшимча','Qo‘shimcha','Дополнительно','Extras'],
@@ -54,7 +85,7 @@ newx:['Янги қўшимча','Yangi qo‘shimcha','Новое дополне�
 price_kg:['1 кг нархи','1 kg narxi','Цена за 1 кг','Price per kg'],
 price_pc:['1 дона нархи','1 dona narxi','Цена за 1 шт','Price per piece'],
 cost:['Таннархи','Tannarxi','Себестоимость','Cost price'],
-cost_h:['Таннархни мижозлар кўрмайди. У фойдани ҳисоблаш учун керак.','Tannarxni mijozlar ko‘rmaydi. U foydani hisoblash uchun kerak.','Себестоимость клиенты не видят. Она нужна для расчёта прибыли.','Customers do not see the cost price. It is used to calculate profit.'],
+cost_h:['Таннархни мижозлар кўрмайди. Кирим ёзилганда у ўзи ҳисобланади.','Tannarxni mijozlar ko‘rmaydi. Kirim yozilganda u o‘zi hisoblanadi.','Себестоимость клиенты не видят. При записи прихода она считается сама.','Customers do not see the cost price. It is calculated automatically when a delivery is recorded.'],
 nopr:['Нархи кўрсатилмаган: {f}','Narxi ko‘rsatilmagan: {f}','Цена не указана: {f}','No price set: {f}'],
 nocost:['Фойдани кўриш учун созламаларда таннархни киритинг: {f}','Foydani ko‘rish uchun sozlamalarda tannarxni kiriting: {f}','Чтобы видеть прибыль, укажите в настройках себестоимость: {f}','To see the profit, enter the cost price in settings: {f}'],
 e_cnt:['{f}: сонини киритинг','{f}: sonini kiriting','{f}: укажите количество','{f}: enter the quantity'],
@@ -148,6 +179,9 @@ const fm=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0'+
 /* Extras (sauce, bread) have x:1 and are counted in pieces; a line keeps the price it was ordered at. */
 const isX=id=>!!(fish(id)||{}).x;
 const unit=id=>t(isX(id)?'pcs':'kg');
+/* What is left in sold units; null when the item is not tracked yet. The customer sees it only when it is low. */
+const stk=id=>(S.stock||{})[id]||null;
+const leftTxt=f=>{const s=stk(f.id);return!s?'':s.n<=0?t('out'):S.tok||s.s?t('left',{n:fkg(s.n)+' '+unit(f.id)}):''};
 const price=(l,k='p')=>l[k]??(fish(l.f)||{})[k]??null;
 const cost1=(l,kg)=>price(l)===null?null:Math.round(price(l)*kg);
 const total=ls=>{let sum=0;const no=[];for(const l of ls){const s=cost1(l,l.kg);if(s===null)no.push(fname(fish(l.f)));else sum+=s}return{sum,no}};
@@ -187,7 +221,7 @@ const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><di
   :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
 /* Order form: fish, weight, phone, name */
-const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}">${esc(fname(f))}${pr?`<small>${pr}</small>`:''}</button>`}).join('');
+const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f),lf=leftTxt(f),s=stk(f.id);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}" ${!S.tok&&!on&&s&&s.n<=0?'disabled':''}>${esc(fname(f))}${pr?`<small>${pr}</small>`:''}${lf?`<small class="${s.s?'lowt':''}">${lf}</small>`:''}</button>`}).join('');
 const qty=l=>{const n=toKg(l.kg);return isX(l.f)&&n%1?0:n};
 const lineSum=l=>{const s=cost1(l,qty(l));return s===null?'':fm(s)};
 const btnSum=()=>{const r=total(D.lines.map(l=>({...l,kg:qty(l)})));return r.sum&&!r.no.length?' · '+fm(r.sum):''};
@@ -205,8 +239,9 @@ function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf'
 function checkForm(needPhone){
   if(!D.lines.length){toast(t('e_fish'),1);return null}
   for(const[i,l]of D.lines.entries())if(!qty(l)){toast(t(isX(l.f)?'e_cnt':'e_kg',{f:fname(fish(l.f))}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}
+  if(needPhone)for(const[i,l]of D.lines.entries()){const s=stk(l.f);if(s&&qty(l)>s.n){toast(s.n<=0?fname(fish(l.f))+': '+t('out').toLowerCase():t('e_left',{f:fname(fish(l.f)),n:fkg(s.n)+' '+unit(l.f)}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}}
   if(phBad()||needPhone&&!D.phone){phMark(true);$('#ph').focus();toast(t('e_ph'),1);return null}
-  return{lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')})})),phone:full(D.phone),name:cap(D.name.trim())}}
+  return{lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')}),...(price(l,'v')===null?{}:{v:price(l,'v')})})),phone:full(D.phone),name:cap(D.name.trim())}}
 
 /* Keep "99 999 99 99" while typing or pasting; returns the digits. */
 function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,d=el.value.replace(/\D/g,''),p=0;

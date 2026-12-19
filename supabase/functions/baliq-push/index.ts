@@ -7,6 +7,9 @@ declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const LANGS = ["uzc", "uzl", "ru", "en"];
 const NEW = ["Янги буюртма № ", "Yangi buyurtma № ", "Новый заказ № ", "New order No. "];
 const KG = ["кг", "kg", "кг", "kg"], PCS = ["дона", "dona", "шт", "pcs"], SUM = ["сўм", "so‘m", "сум", "soum"];
+const LTR = ["л", "l", "л", "l"];
+const LOW = ["Омборда тугаяпти", "Omborda tugayapti", "Заканчивается на складе", "Running low in stock"];
+const LEFT = ["қолди", "qoldi", "осталось", "left"], OUT = ["тугади", "tugadi", "закончилось", "sold out"];
 const TEST = [
   ["Сигнал ишлаяпти", "Янги буюртмалар ҳақида шундай хабар келади"],
   ["Signal ishlayapti", "Yangi buyurtmalar haqida shunday xabar keladi"],
@@ -60,6 +63,22 @@ async function ring(hook: string, id: string) {
   }
 }
 
+async function low(hook: string, ids: unknown[]) {
+  const d = await load(hook, null);
+  // deno-lint-ignore no-explicit-any
+  const items = d.fish.filter((f: any) => ids.includes(f.id) && d.stock?.[f.id]?.s > 0);
+  if (!items.length) return;
+  await send(hook, d, d.subs, (l) => ({
+    title: LOW[l],
+    // deno-lint-ignore no-explicit-any
+    body: items.map((f: any) => {
+      const s = d.stock[f.id], name = typeof f.n === "string" ? f.n : f.n[l];
+      const left = String(Math.round(s.l * 1000) / 1000).replace(".", l === 3 ? "." : ",");
+      return `${name}: ` + (s.n <= 0 ? OUT[l] : `${LEFT[l]} ${left} ${(f.v ? LTR : f.x ? PCS : KG)[l]}`);
+    }).join("\n"),
+  }), "low");
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response(null, { status: 405 });
   const b = await req.json().catch(() => null);
@@ -69,6 +88,7 @@ Deno.serve(async (req) => {
   if (typeof b.test === "string") {
     // deno-lint-ignore no-explicit-any
     await send(b.hook, d, d.subs.filter((s: any) => s.endpoint === b.test), (l) => ({ title: TEST[l][0], body: TEST[l][1] }), "test");
-  } else if (typeof b.id === "string") EdgeRuntime.waitUntil(ring(b.hook, b.id).catch((e) => console.error(e)));
+  } else if (Array.isArray(b.low)) EdgeRuntime.waitUntil(low(b.hook, b.low).catch((e) => console.error(e)));
+  else if (typeof b.id === "string") EdgeRuntime.waitUntil(ring(b.hook, b.id).catch((e) => console.error(e)));
   return new Response("ok");
 });
