@@ -1,0 +1,185 @@
+'use strict';
+/* Shared by the reception app (app.js) and the customer app (zakaz/client.js). */
+const LANGS=[['uzc','Ўзбекча','ЎЗ'],['uzl','O‘zbekcha','UZ'],['ru','Русский','RU'],['en','English','EN']];
+const T={
+desk:['Регистратура','Registratura','Регистратура','Reception'],
+open:['Буюртмалар','Buyurtmalar','Заказы','Orders'],
+done:['Берилган','Berilgan','Выданные','Handed over'],
+add:['Янги буюртма','Yangi buyurtma','Новый заказ','New order'],
+edit:['{n}-буюртма','{n}-buyurtma','Заказ № {n}','Order No. {n}'],
+kind:['Балиқ тури','Baliq turi','Вид рыбы','Fish'],
+phone:['Мижоз рақами','Mijoz raqami','Номер клиента','Customer phone'],
+name:['Исми','Ismi','Имя','Name'],
+opt:['(шарт эмас)','(shart emas)','(необязательно)','(optional)'],
+kg:['кг','kg','кг','kg'],
+weight:['Вазни','Vazni','Вес','Weight'],
+save:['Сақлаш','Saqlash','Сохранить','Save'],
+give:['Берилди','Berildi','Выдан','Handed over'],
+accept:['Қабул қилиш','Qabul qilish','Принять','Accept'],
+fromapp:['Мижоз иловасидан','Mijoz ilovasidan','Из приложения клиента','From the customer app'],
+back:['Қайтариш','Qaytarish','Вернуть в заказы','Move back to orders'],
+total:['Жами','Jami','Всего','Total'],
+today:['Бугун','Bugun','Сегодня','Today'],
+none:['Ҳозирча буюртма йўқ','Hozircha buyurtma yo‘q','Заказов пока нет','No orders yet'],
+none_d:['Берилган буюртмалар шу ерда туради','Berilgan buyurtmalar shu yerda turadi','Здесь будут выданные заказы','Handed-over orders will appear here'],
+older:['Олдингиларини кўрсатиш','Oldingilarini ko‘rsatish','Показать более ранние','Show earlier'],
+e_fish:['Балиқ турини танланг','Baliq turini tanlang','Выберите вид рыбы','Choose a fish'],
+e_kg:['{f}: вазнини киритинг','{f}: vaznini kiriting','{f}: укажите вес','{f}: enter the weight'],
+e_ph:['Нотўғри рақам: 9 та рақам бўлиши керак','Noto‘g‘ri raqam: 9 ta raqam bo‘lishi kerak','Неверный номер: нужно 9 цифр','Wrong number: 9 digits needed'],
+e_name:['Балиқ номини ёзинг','Baliq nomini yozing','Напишите название рыбы','Enter the fish name'],
+e_dup:['«{f}» рўйхатда бор','«{f}» ro‘yxatda bor','«{f}» уже есть в списке','“{f}” is already in the list'],
+e_store:['Сақланмади: телефон хотираси тўлган','Saqlanmadi: telefon xotirasi to‘lgan','Не сохранено: память телефона заполнена','Not saved: phone storage is full'],
+e_gone:['Мижоз бу буюртмани бекор қилган','Mijoz bu buyurtmani bekor qilgan','Клиент уже отменил этот заказ','The customer has already cancelled this order'],
+s_add:['Буюртма сақланди','Buyurtma saqlandi','Заказ сохранён','Order saved'],
+s_acc:['{n}-буюртма қабул қилинди','{n}-buyurtma qabul qilindi','Заказ № {n} принят','Order No. {n} accepted'],
+s_give:['{n}-буюртма берилди','{n}-buyurtma berildi','Заказ № {n} выдан','Order No. {n} handed over'],
+s_back:['{n}-буюртма қайтарилди','{n}-buyurtma qaytarildi','Заказ № {n} снова в заказах','Order No. {n} is back in orders'],
+s_del:['{n}-буюртма ўчирилди','{n}-buyurtma o‘chirildi','Заказ № {n} удалён','Order No. {n} deleted'],
+s_new:['Мижоздан янги буюртма: № {n}','Mijozdan yangi buyurtma: № {n}','Новый заказ от клиента: № {n}','New customer order: No. {n}'],
+s_ccl:['Мижоз {n}-буюртмани бекор қилди','Mijoz {n}-buyurtmani bekor qildi','Клиент отменил заказ № {n}','The customer cancelled order No. {n}'],
+q_del:['{n}-буюртма ўчирилсинми?','{n}-buyurtma o‘chirilsinmi?','Удалить заказ № {n}?','Delete order No. {n}?'],
+q_dela:['{n}-буюртма ўчирилсинми? Мижоз уни «Бекор қилинган» деб кўради.','{n}-buyurtma o‘chirilsinmi? Mijoz uni «Bekor qilingan» deb ko‘radi.','Удалить заказ № {n}? Клиент увидит, что он отменён.','Delete order No. {n}? The customer will see it as cancelled.'],
+q_fish:['«{f}» рўйхатдан ўчирилсинми? Мижозлар уни буюртма қила олмайди.','«{f}» ro‘yxatdan o‘chirilsinmi? Mijozlar uni buyurtma qila olmaydi.','Убрать «{f}» из списка? Клиенты не смогут её заказать.','Remove “{f}” from the list? Customers will not be able to order it.'],
+q_close:['Буюртма сақланмади. Ёпилсинми?','Buyurtma saqlanmadi. Yopilsinmi?','Заказ не сохранён. Закрыть?','The order is not saved. Close it?'],
+del:['Ўчириш','O‘chirish','Удалить','Delete'],
+close:['Ёпиш','Yopish','Закрыть','Close'],
+no_:['Йўқ','Yo‘q','Нет','No'],
+set:['Созламалар','Sozlamalar','Настройки','Settings'],
+fishes:['Балиқ турлари','Baliq turlari','Виды рыбы','Fish list'],
+newf:['Янги балиқ номи','Yangi baliq nomi','Название новой рыбы','New fish name'],
+addf:['Қўшиш','Qo‘shish','Добавить','Add'],
+lang:['Тил','Til','Язык','Language'],
+ver:['Версия','Versiya','Версия','Version'],
+upd:['Янгиланиш бор','Yangilanish bor','Есть обновление','Update available'],
+updb:['Янгилаш','Yangilash','Обновить','Update'],
+inst:['Телефонга ўрнатиш','Telefonga o‘rnatish','Установить на телефон','Install on phone'],
+ios:['Ўрнатиш: «Улашиш» → «Бош экранга»','O‘rnatish: «Ulashish» → «Bosh ekranga»','Чтобы установить: «Поделиться» → «На экран „Домой“»','To install: Share → Add to Home Screen'],
+less:['Камайтириш','Kamaytirish','Меньше','Less'],
+more:['Кўпайтириш','Ko‘paytirish','Больше','More'],
+pass:['Парол','Parol','Пароль','Password'],
+enter:['Кириш','Kirish','Войти','Sign in'],
+e_bad:['Парол нотўғри','Parol noto‘g‘ri','Неверный пароль','Wrong password'],
+e_lock:['Кўп марта хато киритилди. 10 дақиқадан кейин уриниб кўринг','Ko‘p marta xato kiritildi. 10 daqiqadan keyin urinib ko‘ring','Слишком много ошибок. Попробуйте через 10 минут','Too many mistakes. Try again in 10 minutes'],
+e_net:['Интернет йўқ. Қайта уриниб кўринг','Internet yo‘q. Qayta urinib ko‘ring','Нет связи. Попробуйте ещё раз','No connection. Try again'],
+off:['Интернет йўқ. Ёзилган буюртмалар сақланади ва кейин ўзи юборилади.','Internet yo‘q. Yozilgan buyurtmalar saqlanadi va keyin o‘zi yuboriladi.','Нет связи. Записанные заказы сохранятся и отправятся сами.','No connection. Saved orders will be sent automatically.'],
+chp:['Паролни алмаштириш','Parolni almashtirish','Сменить пароль','Change password'],
+oldp:['Ҳозирги парол','Hozirgi parol','Текущий пароль','Current password'],
+newp:['Янги парол (камида 6 белги)','Yangi parol (kamida 6 belgi)','Новый пароль (не короче 6 знаков)','New password (6 characters or more)'],
+e_short:['Янги парол камида 6 белги бўлсин','Yangi parol kamida 6 belgi bo‘lsin','Новый пароль должен быть не короче 6 знаков','The new password needs 6 characters or more'],
+s_pass:['Парол алмаштирилди','Parol almashtirildi','Пароль изменён','Password changed'],
+tel:['Ошхона телефони (мижозларга кўринади)','Oshxona telefoni (mijozlarga ko‘rinadi)','Телефон столовой (виден клиентам)','Canteen phone (shown to customers)'],
+s_tel:['Ошхона телефони сақланди','Oshxona telefoni saqlandi','Телефон столовой сохранён','Canteen phone saved'],
+link:['Мижозлар учун илова','Mijozlar uchun ilova','Приложение для клиентов','Customer app'],
+copy:['Ҳаволани нусхалаш','Havolani nusxalash','Скопировать ссылку','Copy link'],
+s_copy:['Ҳавола нусхаланди','Havola nusxalandi','Ссылка скопирована','Link copied'],
+order:['Буюртма бериш','Buyurtma berish','Заказать','Order'],
+mine:['Буюртмаларим','Buyurtmalarim','Мои заказы','My orders'],
+myphone:['Телефон рақамингиз','Telefon raqamingiz','Ваш номер телефона','Your phone number'],
+myname:['Исмингиз','Ismingiz','Ваше имя','Your name'],
+take:['Буюртма фақат олиб кетиш учун','Buyurtma faqat olib ketish uchun','Заказы только с собой','Takeaway orders only'],
+sending:['Юборилмоқда…','Yuborilmoqda…','Отправляем…','Sending…'],
+sent:['{n}-буюртма юборилди','{n}-buyurtma yuborildi','Заказ № {n} отправлен','Order No. {n} sent'],
+st_new:['Юборилди, тасдиқ кутилмоқда','Yuborildi, tasdiq kutilmoqda','Отправлен, ждёт подтверждения','Sent, awaiting confirmation'],
+st_open:['Қабул қилинди','Qabul qilindi','Принят','Accepted'],
+st_done:['Берилди','Berildi','Выдан','Handed over'],
+st_del:['Бекор қилинди','Bekor qilindi','Отменён','Cancelled'],
+n_open:['{n}-буюртмангиз қабул қилинди','{n}-buyurtmangiz qabul qilindi','Ваш заказ № {n} принят','Your order No. {n} is accepted'],
+n_done:['{n}-буюртмангиз берилди','{n}-buyurtmangiz berildi','Ваш заказ № {n} выдан','Your order No. {n} was handed over'],
+n_del:['{n}-буюртмангиз бекор қилинди','{n}-buyurtmangiz bekor qilindi','Ваш заказ № {n} отменён','Your order No. {n} was cancelled'],
+ccl:['Буюртмани бекор қилиш','Buyurtmani bekor qilish','Отменить заказ','Cancel order'],
+q_ccl:['{n}-буюртма бекор қилинсинми?','{n}-buyurtma bekor qilinsinmi?','Отменить заказ № {n}?','Cancel order No. {n}?'],
+late:['Буюртма аллақачон қабул қилинган. Бекор қилиш учун қўнғироқ қилинг','Buyurtma allaqachon qabul qilingan. Bekor qilish uchun qo‘ng‘iroq qiling','Заказ уже приняли. Чтобы отменить, позвоните','The order is already accepted. Please call to cancel'],
+call:['Қўнғироқ қилиш','Qo‘ng‘iroq qilish','Позвонить','Call'],
+none_m:['Сизда ҳали буюртма йўқ','Sizda hali buyurtma yo‘q','У вас пока нет заказов','You have no orders yet'],
+e_many:['Бу рақамдан 3 та буюртма тасдиқ кутмоқда','Bu raqamdan 3 ta buyurtma tasdiq kutmoqda','С этого номера уже 3 заказа ждут подтверждения','3 orders from this number are awaiting confirmation'],
+e_busy:['Ҳозир буюртмалар жуда кўп. Бироздан кейин уриниб кўринг','Hozir buyurtmalar juda ko‘p. Birozdan keyin urinib ko‘ring','Сейчас слишком много заказов. Попробуйте чуть позже','Too many orders right now. Try a little later'],
+e_off:['Танланган балиқ ҳозир йўқ. Рўйхат янгиланди','Tanlangan baliq hozir yo‘q. Ro‘yxat yangilandi','Этой рыбы сейчас нет. Список обновлён','That fish is not available now. The list is updated'],
+load:['Юкланмоқда…','Yuklanmoqda…','Загрузка…','Loading…']};
+
+/* S (saved state: lang, fish, ...), D (order being written), ask (question dialog) and render() live in each app. */
+let D=null,ask=null,langOpen=false,waiting=null,installEv=null,reloading=false,audio=null;
+const $=s=>document.querySelector(s);
+const li=()=>LANGS.findIndex(l=>l[0]===S.lang);
+const t=(k,a={})=>T[k][li()].replace(/\{(\w)\}/g,(_,x)=>a[x]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fish=id=>S.fish.find(f=>f.id===id);
+const fname=f=>f?(typeof f.n==='string'?f.n:f.n[li()]):'—';
+const fkg=n=>{const s=String(Math.round(n*1000)/1000);return S.lang==='en'?s:s.replace('.',',')};
+const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
+const two=n=>String(n).padStart(2,'0');
+const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+const hm=ms=>{const d=new Date(ms);return two(d.getHours())+':'+two(d.getMinutes())};
+const dm=ms=>{const d=new Date(ms);return two(d.getDate())+'.'+two(d.getMonth()+1)};
+const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].filter(Boolean).join(' ');
+const digits=p=>(p||'').replace(/\D/g,'').slice(3);
+const full=d=>d?'+998 '+fph(d):'';
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join('');
+const ic={set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
+
+const SB='https://tzxflegbfqqdbzdnhbnz.supabase.co/rest/v1/rpc/';
+const SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6eGZsZWdiZnFxZGJ6ZG5oYm56Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwNTI3MDgsImV4cCI6MjEwMDYyODcwOH0.Ln_Sh3JsdVrOapGxJ-BdzmagMJg7I53riyHrAxCDhcw'; // public key by design; access is checked inside the functions
+async function rpc(fn,args){const c=new AbortController(),h=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify(args),signal:c.signal});
+    if(!r.ok)throw Error(fn+' '+r.status);return await r.json()}finally{clearTimeout(h)}}
+
+function toast(m,bad){const d=document.createElement('div');d.textContent=m;if(bad)d.className='bad';$('#toasts').replaceChildren(d);setTimeout(()=>d.remove(),4000)}
+function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200]);if(!audio)return;
+  [0,.25].forEach(s=>{const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+s;o.frequency.value=880;g.gain.setValueAtTime(.4,a);g.gain.exponentialRampToValueAtTime(.001,a+.22);o.connect(g).connect(audio.destination);o.start(a);o.stop(a+.23)})}catch(e){}}
+/* browsers allow sound only after the first touch */
+addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume()}catch(e){}});
+
+const linesHTML=ls=>ls.map(l=>`<div class="fish"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${t('kg')}</span></div>`).join('');
+const updHTML=()=>waiting?`<div class="upd"><span>${t('upd')}</span><button class="btn pri" data-a="upd">${t('updb')}</button></div>`:'';
+const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+const instHTML=()=>standalone?'':installEv?`<button class="btn full mt" data-a="inst">${t('inst')}</button>`:/iPhone|iPad/.test(navigator.userAgent)?`<p class="ver">${t('ios')}</p>`:'';
+const langsHTML=()=>`<div class="langs">${LANGS.map(([c,n])=>`<button class="${S.lang===c?'on':''}" data-a="lang" data-v="${c}">${n}</button>`).join('')}</div>`;
+const langBtn=()=>`<button class="lb" data-a="langs" aria-label="${t('lang')}">${LANGS[li()][2]}</button>`;
+const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><div>${langsHTML()}<button class="btn full" data-a="langs">${t('close')}</button></div></div>`
+  :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
+
+/* Order form: fish, weight, phone, name */
+const formBody=(ph,nm)=>`<h2>${t('kind')}</h2><div class="kinds">${S.fish.filter(f=>!f.off||D.lines.some(l=>l.f===f.id)).map(f=>{const on=D.lines.some(l=>l.f===f.id);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}">${esc(fname(f))}</button>`}).join('')}</div>
+  ${D.lines.length?`<h2>${t('weight')}</h2>`:''}${D.lines.map((l,i)=>`<div class="wline"><b>${esc(fname(fish(l.f)))}</b><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-0.5" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="decimal" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${t('weight')}"><span>${t('kg')}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="0.5" aria-label="${t('more')}">+</button></div></div>`).join('')}
+  <label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
+  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div>`;
+const phBad=()=>!!D.phone&&D.phone.length!==9;
+function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf').classList.toggle('err',b)}
+/* Returns the checked order, or null after showing what is wrong. */
+function checkForm(needPhone){
+  if(!D.lines.length){toast(t('e_fish'),1);return null}
+  for(const[i,l]of D.lines.entries())if(!toKg(l.kg)){toast(t('e_kg',{f:fname(fish(l.f))}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}
+  if(phBad()||needPhone&&!D.phone){phMark(true);$('#ph').focus();toast(t('e_ph'),1);return null}
+  return{lines:D.lines.map(l=>({f:l.f,kg:toKg(l.kg)})),phone:full(D.phone),name:cap(D.name.trim())}}
+
+/* Keep "99 999 99 99" while typing or pasting; returns the digits. */
+function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,d=el.value.replace(/\D/g,''),p=0;
+  if(d.length>9&&d.startsWith('998')){d=d.slice(3);n-=3}
+  d=d.slice(0,12);el.value=fph(d);while(n>0&&p<el.value.length)if(/\d/.test(el.value[p++]))n--;el.setSelectionRange(p,p);return d}
+
+const A={
+ pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);render()},
+ step:(v,e)=>{const l=D.lines[v];l.kg=fkg(Math.min(999,Math.max(.5,toKg(l.kg)+ +e.dataset.d)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg},
+ langs:()=>{langOpen=!langOpen;render()},
+ no:()=>{ask=null;render()},yes:()=>{const f=ask.f;ask=null;f()},
+ upd:()=>{reloading=true;waiting.postMessage('update')},
+ inst:async()=>{const e=installEv;installEv=null;await e.prompt();render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset.i;if(!k||!D)return;
+  if(k==='kg')D.lines[el.dataset.v].kg=el.value;
+  if(k==='name')D.name=el.value;
+  if(k==='phone'){D.phone=phoneInput(el);if(D.bad||D.phone.length>9)phMark()}});
+document.addEventListener('focusin',e=>{if(e.target.dataset.i==='kg')e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.dataset.i==='phone'&&D&&$('#phe'))phMark()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i)e.target.blur()});
+
+/* calm() tells whether the screen may be redrawn without disturbing the person typing */
+function startPwa(calm){
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(calm())render()});
+  if(!('serviceWorker'in navigator))return;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    const see=()=>{if(r.waiting&&r.active){waiting=r.waiting;if(calm())render()}};see();
+    r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{if(w.state==='installed')see()})});
+    const chk=()=>r.update().catch(()=>{});setInterval(chk,18e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{})}

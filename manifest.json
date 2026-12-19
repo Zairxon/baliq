@@ -1,12 +1,12 @@
 {
- "name": "Baliq",
- "short_name": "Baliq",
+ "name": "Qumabad Baliq — Registratura",
+ "short_name": "Registratura",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#eef5f6",
- "theme_color": "#0c5f73",
+ "background_color": "#223a3e",
+ "theme_color": "#223a3e",
  "icons": [
   {
    "src": "icon-192.png",

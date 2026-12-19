@@ -1,178 +1,139 @@
 'use strict';
-const LANGS=[['uzc','Ўзбекча'],['uzl','O‘zbekcha'],['ru','Русский'],['en','English']];
-const T={
-open:['Буюртмалар','Buyurtmalar','Заказы','Orders'],
-done:['Берилган','Berilgan','Выданные','Handed over'],
-add:['Янги буюртма','Yangi buyurtma','Новый заказ','New order'],
-edit:['{n}-буюртма','{n}-buyurtma','Заказ № {n}','Order No. {n}'],
-kind:['Балиқ тури','Baliq turi','Вид рыбы','Fish'],
-phone:['Мижоз рақами','Mijoz raqami','Номер клиента','Customer phone'],
-name:['Исми','Ismi','Имя','Name'],
-opt:['(шарт эмас)','(shart emas)','(необязательно)','(optional)'],
-kg:['кг','kg','кг','kg'],
-weight:['Вазни','Vazni','Вес','Weight'],
-save:['Сақлаш','Saqlash','Сохранить','Save'],
-give:['Берилди','Berildi','Выдан','Handed over'],
-back:['Қайтариш','Qaytarish','Вернуть в заказы','Move back to orders'],
-total:['Жами','Jami','Всего','Total'],
-today:['Бугун','Bugun','Сегодня','Today'],
-none:['Ҳозирча буюртма йўқ','Hozircha buyurtma yo‘q','Заказов пока нет','No orders yet'],
-none_d:['Берилган буюртмалар шу ерда туради','Berilgan buyurtmalar shu yerda turadi','Здесь будут выданные заказы','Handed-over orders will appear here'],
-older:['Олдингиларини кўрсатиш','Oldingilarini ko‘rsatish','Показать более ранние','Show earlier'],
-e_fish:['Балиқ турини танланг','Baliq turini tanlang','Выберите вид рыбы','Choose a fish'],
-e_kg:['{f}: вазнини киритинг','{f}: vaznini kiriting','{f}: укажите вес','{f}: enter the weight'],
-e_ph:['Нотўғри рақам: 9 та рақам бўлиши керак','Noto‘g‘ri raqam: 9 ta raqam bo‘lishi kerak','Неверный номер: нужно 9 цифр','Wrong number: 9 digits needed'],
-e_name:['Балиқ номини ёзинг','Baliq nomini yozing','Напишите название рыбы','Enter the fish name'],
-e_dup:['«{f}» рўйхатда бор','«{f}» ro‘yxatda bor','«{f}» уже есть в списке','“{f}” is already in the list'],
-e_store:['Сақланмади: телефон хотираси тўлган','Saqlanmadi: telefon xotirasi to‘lgan','Не сохранено: память телефона заполнена','Not saved: phone storage is full'],
-s_add:['{n}-буюртма сақланди','{n}-buyurtma saqlandi','Заказ № {n} сохранён','Order No. {n} saved'],
-s_give:['{n}-буюртма берилди','{n}-buyurtma berildi','Заказ № {n} выдан','Order No. {n} handed over'],
-s_back:['{n}-буюртма қайтарилди','{n}-buyurtma qaytarildi','Заказ № {n} снова в заказах','Order No. {n} is back in orders'],
-s_del:['{n}-буюртма ўчирилди','{n}-buyurtma o‘chirildi','Заказ № {n} удалён','Order No. {n} deleted'],
-q_del:['{n}-буюртма ўчирилсинми?','{n}-buyurtma o‘chirilsinmi?','Удалить заказ № {n}?','Delete order No. {n}?'],
-q_fish:['«{f}» рўйхатдан ўчирилсинми?','«{f}» ro‘yxatdan o‘chirilsinmi?','Убрать «{f}» из списка?','Remove “{f}” from the list?'],
-q_close:['Буюртма сақланмади. Ёпилсинми?','Buyurtma saqlanmadi. Yopilsinmi?','Заказ не сохранён. Закрыть?','The order is not saved. Close it?'],
-del:['Ўчириш','O‘chirish','Удалить','Delete'],
-close:['Ёпиш','Yopish','Закрыть','Close'],
-cancel:['Бекор қилиш','Bekor qilish','Отмена','Cancel'],
-set:['Созламалар','Sozlamalar','Настройки','Settings'],
-fishes:['Балиқ турлари','Baliq turlari','Виды рыбы','Fish list'],
-newf:['Янги балиқ номи','Yangi baliq nomi','Название новой рыбы','New fish name'],
-addf:['Қўшиш','Qo‘shish','Добавить','Add'],
-lang:['Тил','Til','Язык','Language'],
-ver:['Версия','Versiya','Версия','Version'],
-upd:['Янгиланиш бор','Yangilanish bor','Есть обновление','Update available'],
-updb:['Янгилаш','Yangilash','Обновить','Update'],
-inst:['Телефонга ўрнатиш','Telefonga o‘rnatish','Установить на телефон','Install on phone'],
-less:['Камайтириш','Kamaytirish','Меньше','Less'],
-more:['Кўпайтириш','Ko‘paytirish','Больше','More']};
-const KEY='baliq.v1';
-const seed=()=>({lang:'ru',orders:[],fish:[
- ['carp','Зоғора балиқ','Zog‘ora baliq','Сазан','Carp'],['silver','Дўнгпешона','Do‘ngpeshona','Толстолобик','Silver carp'],
- ['amur','Оқ амур','Oq amur','Белый амур','Grass carp'],['catfish','Лаққа','Laqqa','Сом','Catfish'],
- ['zander','Судак','Sudak','Судак','Zander'],['trout','Гулмоҳи','Gulmohi','Форель','Trout']].map(([id,...n])=>({id,n}))});
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.orders)&&Array.isArray(s.fish))return s}catch(e){}return seed()}
-let S=load(),tab='open',sheet=null,D=null,ask=null,waiting=null,installEv=null,days=7,reloading=false;
+/* Reception. Orders are kept on the phone and synced with the database; changes made offline are sent later. */
+const KEY='baliq.v2',CLIENT_URL=new URL('zakaz/',location.href).href;
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.orders))return s}catch(e){}
+  const s={lang:'ru',orders:[],fish:[],tel:'',rev:0,tok:null,dirty:{},cfgDirty:0};
+  try{const o=JSON.parse(localStorage.getItem('baliq.v1')); // 1.0.0 kept everything on the phone only
+    if(o){s.lang=o.lang;s.fish=o.fish;s.cfgDirty=o.fish.some(f=>f.off||typeof f.n==='string')?1:0;
+      s.orders=o.orders.map(x=>({...x,src:'desk',st:x.done?'done':'open'}));for(const x of s.orders)s.dirty[x.id]=1}}catch(e){}
+  return s}
+let S=load(),tab='open',sheet=null,days=7,online=true,busy=false,logging=false;
 
-const li=()=>LANGS.findIndex(l=>l[0]===S.lang);
-const t=(k,a={})=>T[k][li()].replace(/\{(\w)\}/g,(_,x)=>a[x]);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const fish=id=>S.fish.find(f=>f.id===id);
-const fname=f=>f?(typeof f.n==='string'?f.n:f.n[li()]):'—';
-const fkg=n=>{const s=String(Math.round(n*1000)/1000);return S.lang==='en'?s:s.replace('.',',')};
-const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
-const two=n=>String(n).padStart(2,'0');
-const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
-const hm=ms=>{const d=new Date(ms);return two(d.getHours())+':'+two(d.getMinutes())};
-const dm=ms=>{const d=new Date(ms);return two(d.getDate())+'.'+two(d.getMonth()+1)};
-const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].filter(Boolean).join(' ');
-const ic={set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
-const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
+/* Change saved data and queue it for sending; when the phone refuses to store it, undo and say so. */
+function store(){localStorage.setItem(KEY,JSON.stringify(S))}
+function commit(fn,id){const old=JSON.stringify(S);fn();if(id)S.dirty[id]=(S.dirty[id]||0)+1;
+  try{store()}catch(e){S=JSON.parse(old);toast(t('e_store'),1);return false}
+  sync();return true}
+const order=id=>S.orders.find(o=>o.id===id&&o.st!=='del');
+const num=o=>o.no||'…';
+const calm=()=>!sheet&&!ask&&!langOpen&&S.tok;
 
-/* Change the saved data; when the phone refuses to store it, undo and say so. */
-function commit(fn){const old=JSON.stringify(S);fn();
-  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
-  catch(e){S=JSON.parse(old);toast(t('e_store'),1);return false}}
-function toast(m,bad){const d=document.createElement('div');d.textContent=m;if(bad)d.className='bad';document.getElementById('toasts').replaceChildren(d);setTimeout(()=>d.remove(),3500)}
+async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
+  const ids=Object.keys(S.dirty).slice(0,200),sent=ids.map(i=>S.dirty[i]),cfg=S.cfgDirty,tok=S.tok,was=online;
+  try{const r=await rpc('baliq_sync',{p_token:tok,p_orders:ids.map(i=>S.orders.find(o=>o.id===i)).filter(Boolean),p_cfg:cfg?{fish:S.fish,tel:S.tel}:null,p_since:S.rev});
+    online=true;
+    if(r.err==='auth'){S.tok=null;sheet=D=ask=null;store();render();return}
+    if(r.err)throw Error(r.err);
+    ids.forEach((i,k)=>{if(S.dirty[i]===sent[k])delete S.dirty[i]});if(S.cfgDirty===cfg)S.cfgDirty=0;
+    if(r.cfg&&!S.cfgDirty){S.fish=r.cfg.fish;S.tel=r.cfg.tel}
+    let news=null,gone=null;const first=!S.rev;
+    for(const o of r.orders){const i=S.orders.findIndex(x=>x.id===o.id),old=S.orders[i];
+      if(S.dirty[o.id]){old.no=o.no;if(o.st!=='del')continue;delete S.dirty[o.id]}
+      if(!old){if(o.st==='del')continue;if(o.st==='new')news=o}
+      else if(o.st==='del'&&old.st!=='del'&&o.src==='app')gone=o;
+      if(o.st==='del'){if(i>=0)S.orders.splice(i,1)}else if(i>=0)S.orders[i]=o;else S.orders.push(o)}
+    S.rev=r.rev;const lim=Date.now()-60*864e5;S.orders=S.orders.filter(o=>o.st!=='done'||o.at>lim||S.dirty[o.id]);
+    try{store()}catch(e){toast(t('e_store'),1)}
+    if(news){if(!first)tab='open';toast(t('s_new',{n:news.no}));beep();lastBeep=Date.now()}else if(gone){toast(t('s_ccl',{n:gone.no}),1);beep()}
+    if((r.orders.length||r.cfg||!was)&&calm())render();
+    again=Object.keys(S.dirty).length>0||S.cfgDirty>0}
+  catch(e){online=false;if(was&&calm())render()}
+  finally{busy=false;if(again)sync()}}
 
-function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now());
-  return`<article class="order"><div class="top"><b>№ ${o.no}</b><span>${old&&!o.done?dm(o.at)+' · ':''}${hm(o.at)}</span></div>
-  ${o.lines.map(l=>`<div class="fish"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${t('kg')}</span></div>`).join('')}
-  ${o.phone||o.name?`<div class="who">${o.phone?`<a href="tel:${o.phone.replace(/ /g,'')}">${o.phone}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}</div>`:''}
-  <div class="acts">${o.done?`<button class="btn full" data-a="back" data-v="${o.id}">${t('back')}</button>`:`<button class="btn ok" data-a="give" data-v="${o.id}">${t('give')}</button><button class="btn ic" data-a="edit" data-v="${o.id}" aria-label="${t('edit',{n:o.no})}">${svg('pen')}</button>`}<button class="btn ic del" data-a="del" data-v="${o.id}" aria-label="${t('del')}">${svg('del')}</button></div></article>`}
+/* New customer orders keep ringing until someone accepts them. */
+let lastBeep=0,lastSync=0;
+setInterval(()=>{const n=Date.now();if(!S.tok)return;
+  if(n-lastSync>(document.hidden?15000:4000)){lastSync=n;sync()}
+  if(n-lastBeep>10000&&S.orders.some(o=>o.st==='new')){lastBeep=n;beep()}},1000);
+
+function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new';
+  return`<article class="order${nw?' new':''}"><div class="top"><b>№ ${num(o)}</b><span>${old&&o.st!=='done'?dm(o.at)+' · ':''}${hm(o.at)}</span></div>${o.src==='app'?`<span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}
+  ${linesHTML(o.lines)}
+  ${o.phone||o.name?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}</div>`:''}
+  <div class="acts">${o.st==='done'?`<button class="btn full" data-a="back" data-v="${o.id}">${t('back')}</button>`:`<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button><button class="btn ic" data-a="edit" data-v="${o.id}" aria-label="${t('edit',{n:num(o)})}">${svg('pen')}</button>`}<button class="btn ic del" data-a="del" data-v="${o.id}" aria-label="${t('del')}">${svg('del')}</button></div></article>`}
 function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.set(l.f,(m.get(l.f)||0)+l.kg);
   return[...m].map(([f,k])=>`${esc(fname(fish(f)))} <b>${fkg(k)} ${t('kg')}</b>`).join(', ')}
 function listHTML(){
-  if(tab==='open'){const os=S.orders.filter(o=>!o.done).sort((a,b)=>a.at-b.at);
-    return os.length?`<p class="total">${t('total')}: ${sums(os)}</p>`+os.map(orderHTML).join(''):`<p class="empty">${t('none')}</p>`}
-  const g={};for(const o of S.orders)if(o.done)(g[dkey(o.done)]??=[]).push(o);
+  if(tab==='open'){const nw=S.orders.filter(o=>o.st==='new').sort((a,b)=>a.at-b.at),os=S.orders.filter(o=>o.st==='open').sort((a,b)=>a.at-b.at);
+    if(!nw.length&&!os.length)return`<p class="empty">${t('none')}</p>`;
+    return nw.map(orderHTML).join('')+(os.length?`<p class="total">${t('total')}: ${sums(os)}</p>`+os.map(orderHTML).join(''):'')}
+  const g={};for(const o of S.orders)if(o.st==='done')(g[dkey(o.done)]??=[]).push(o);
   const ks=Object.keys(g).sort().reverse();if(!ks.length)return`<p class="empty">${t('none_d')}</p>`;
   return ks.slice(0,days).map(k=>`<h2 class="day">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</h2><p class="total">${t('total')}: ${sums(g[k])}</p>`+g[k].sort((a,b)=>b.done-a.done).map(orderHTML).join('')).join('')+(ks.length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}
 const sheetHead=h=>`<header><div class="in"><h1>${h}</h1><button data-a="close" aria-label="${t('close')}">${svg('x')}</button></div></header>`;
-function formHTML(){return`<div class="sheet">${sheetHead(D.id?t('edit',{n:D.no}):t('add'))}
-  <div class="body"><div class="in"><h2>${t('kind')}</h2><div class="kinds">${S.fish.filter(f=>!f.off||D.lines.some(l=>l.f===f.id)).map(f=>{const on=D.lines.some(l=>l.f===f.id);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${f.id}">${esc(fname(f))}</button>`}).join('')}</div>
-  ${D.lines.length?`<h2>${t('weight')}</h2>`:''}${D.lines.map((l,i)=>`<div class="wline"><b>${esc(fname(fish(l.f)))}</b><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-0.5" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="decimal" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${t('weight')}"><span>${t('kg')}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="0.5" aria-label="${t('more')}">+</button></div></div>`).join('')}
-  <label for="ph">${t('phone')}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
-  <label for="nm">${t('name')} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></div></div>
-  <div class="save"><div class="in"><button class="btn pri full" data-a="save">${t('save')}</button></div></div></div>`}
-function setHTML(){return`<div class="sheet">${sheetHead(t('set'))}<div class="body"><div class="in">
-  <h2>${t('lang')}</h2><div class="langs">${LANGS.map(([c,n])=>`<button class="${S.lang===c?'on':''}" data-a="lang" data-v="${c}">${n}</button>`).join('')}</div>
-  <h2>${t('fishes')}</h2>${S.fish.filter(f=>!f.off).map(f=>`<div class="frow"><div class="field"><input data-f="${f.id}" maxlength="40" autocomplete="off" value="${esc(fname(f))}" aria-label="${t('kind')}"></div><button class="btn ic del" data-a="delf" data-v="${f.id}" aria-label="${t('del')}">${svg('del')}</button></div>`).join('')}
+const formHTML=()=>`<div class="sheet">${sheetHead(D.id?t('edit',{n:D.no}):t('add'))}<div class="body"><div class="in">${formBody('phone','name')}</div></div>
+  <div class="save"><div class="in"><button class="btn pri full" data-a="save">${t('save')}</button></div></div></div>`;
+const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><div class="in">
+  <h2>${t('lang')}</h2>${langsHTML()}
+  <h2>${t('fishes')}</h2>${S.fish.filter(f=>!f.off).map(f=>`<div class="frow"><div class="field"><input data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}" aria-label="${t('kind')}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div>`).join('')}
   <div class="frow"><div class="field"><input id="nf" maxlength="40" autocomplete="off" placeholder="${t('newf')}" aria-label="${t('newf')}"></div><button class="btn pri" data-a="addf">${t('addf')}</button></div>
-  ${installEv?`<button class="btn full" style="margin-top:20px" data-a="inst">${t('inst')}</button>`:''}<p class="ver">Baliq · ${t('ver')} ${APP_VERSION}</p></div></div></div>`}
-function render(){const b=document.querySelector('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>!o.done).length;
+  <label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p>
+  <h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button>
+  <h2>${t('chp')}</h2><div class="field"><input id="p1" type="password" autocomplete="current-password" placeholder="${t('oldp')}" aria-label="${t('oldp')}"></div><div class="field mt"><input id="p2" type="password" autocomplete="new-password" placeholder="${t('newp')}" aria-label="${t('newp')}"></div><button class="btn full mt" data-a="chp">${t('chp')}</button>
+  ${instHTML()}<p class="ver">Qumabad Baliq · ${t('ver')} ${APP_VERSION}</p></div></div></div>`;
+const head=b=>`<header><div class="in"><img src="mark.png" alt=""><h1>Qumabad Baliq<small>${t('desk')}</small></h1>${b}</div></header>`;
+const loginHTML=()=>`${head(langBtn())}<div class="login">${updHTML()}<img class="hero" src="logo.png" alt="Qumabad Baliq"><label for="pw">${t('pass')}</label><div class="field"><input id="pw" type="password" autocomplete="current-password"></div><button class="btn pri full" data-a="login">${t('enter')}</button><p class="ver">${t('ver')} ${APP_VERSION}</p></div>`;
+function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st==='new'||o.st==='open').length,d=ask||langOpen;
   document.documentElement.lang=S.lang==='uzc'?'uz-Cyrl':S.lang==='uzl'?'uz':S.lang;
-  document.getElementById('app').innerHTML=`<div ${sheet||ask?'inert':''}><header><div class="in"><h1>Baliq</h1><button data-a="set" aria-label="${t('set')}">${svg('set')}</button></div></header><main class="in">
-  ${waiting?`<div class="upd"><span>${t('upd')}</span><button class="btn pri" data-a="upd">${t('updb')}</button></div>`:''}
+  $('#app').innerHTML=`<div ${sheet||d?'inert':''}>${!S.tok?loginHTML():`${head(`<button data-a="set" aria-label="${t('set')}">${svg('set')}</button>`)}<main class="in">
+  ${updHTML()}${online?'':`<p class="note">${t('off')}</p>`}
   <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button></div>${listHTML()}</main>
-  <div class="dock"><div class="in"><button class="btn pri full" data-a="new">${t('add')}</button></div></div></div>
-  <div ${ask?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():''}</div>
-  ${ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('cancel')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:''}`;
-  const b2=document.querySelector('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark()}
+  <div class="dock"><div class="in"><button class="btn pri full" data-a="new">${t('add')}</button></div></div>`}</div>
+  <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():''}</div>${dlgHTML()}`;
+  const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark()}
 
 /* The phone's Back button closes the open window instead of leaving the app. */
 const snap=()=>JSON.stringify([D.lines,D.phone,D.name]);
 function openSheet(k){sheet=k;if(!history.state)history.pushState(1,'');render()}
-function shut(){sheet=null;D=null;ask=null;if(history.state)history.back();render()}
+function shut(){sheet=D=ask=null;if(history.state)history.back();render()}
 function tryClose(){if(sheet==='form'&&snap()!==D.was){ask={m:t('q_close'),b:t('close'),f:shut};render()}else shut()}
 addEventListener('popstate',()=>{if(!sheet)return;history.pushState(1,'');if(ask){ask=null;render()}else tryClose()});
 
-const phBad=()=>!!D.phone&&D.phone.length!==9;
-function phMark(){const b=D.bad=phBad();document.getElementById('phe').hidden=!b;document.getElementById('phf').classList.toggle('err',b)}
-function openForm(o){D=o?{id:o.id,no:o.no,lines:o.lines.map(l=>({f:l.f,kg:fkg(l.kg)})),phone:(o.phone||'').replace(/\D/g,'').slice(3),name:o.name||''}:{lines:[],phone:'',name:''};D.was=snap();openSheet('form')}
-function saveForm(){
-  if(!D.lines.length)return toast(t('e_fish'),1);
-  for(const[i,l]of D.lines.entries())if(!toKg(l.kg)){toast(t('e_kg',{f:fname(fish(l.f))}),1);document.querySelector(`[data-i=kg][data-v="${i}"]`).focus();return}
-  if(phBad()){phMark();document.getElementById('ph').focus();return toast(t('e_ph'),1)}
-  const v={lines:D.lines.map(l=>({f:l.f,kg:toKg(l.kg)})),phone:D.phone?'+998 '+fph(D.phone):'',name:cap(D.name.trim())};let no=D.no;
-  if(commit(()=>{if(D.id)return Object.assign(S.orders.find(x=>x.id===D.id),v);
-    const now=Date.now();no=S.orders.reduce((m,x)=>dkey(x.at)===dkey(now)||!x.done?Math.max(m,x.no):m,0)+1;
-    S.orders.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),no,at:now,...v})})){tab='open';shut();toast(t('s_add',{n:no}))}}
+function openForm(o){D=o?{id:o.id,no:num(o),lines:o.lines.map(l=>({f:l.f,kg:fkg(l.kg)})),phone:digits(o.phone),name:o.name||''}:{lines:[],phone:'',name:''};D.was=snap();openSheet('form')}
+function saveForm(){const v=checkForm(false);if(!v)return;
+  if(D.id&&!order(D.id)){shut();return toast(t('e_gone'),1)}
+  const id=D.id||newId();
+  if(commit(()=>{if(D.id)return Object.assign(order(id),v,order(id).st==='new'?{st:'open'}:{});
+    S.orders.push({id,st:'open',src:'desk',at:Date.now(),...v})},id)){tab='open';shut();toast(t('s_add'))}}
 const dupe=(n,id)=>S.fish.some(f=>!f.off&&f.id!==id&&fname(f).toLowerCase()===n.toLowerCase());
-function addFish(){const i=document.getElementById('nf'),n=cap(i.value.trim());if(!n){i.focus();return toast(t('e_name'),1)}
+const setCfg=fn=>commit(()=>{fn();S.cfgDirty=(S.cfgDirty||0)+1});
+function addFish(){const i=$('#nf'),n=cap(i.value.trim());if(!n){i.focus();return toast(t('e_name'),1)}
   if(dupe(n))return toast(t('e_dup',{f:n}),1);
-  commit(()=>S.fish.push({id:'f'+Date.now().toString(36),n}));render()}
+  setCfg(()=>S.fish.push({id:'f'+Date.now().toString(36),n}));render()}
+async function login(){const p=$('#pw').value;if(!p||logging)return;logging=true;
+  try{const r=await rpc('baliq_login',{p_pass:p});if(r.err)return toast(t(r.err==='locked'?'e_lock':'e_bad'),1);
+    S.tok=r.token;S.rev=0;store();render();sync()}catch(e){toast(t('e_net'),1)}finally{logging=false}}
 
-const order=id=>S.orders.find(o=>o.id===id);
-const A={
- tab:v=>{tab=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:saveForm,addf:addFish,
+/* Change one order's status. A customer may have cancelled it a moment ago. */
+function move(id,fn,msg){const o=order(id);if(!o){toast(t('e_gone'),1);return render()}
+  const n=num(o);if(commit(()=>fn(order(id)),id))toast(t(msg,{n}));render()}
+Object.assign(A,{
+ login,tab:v=>{tab=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:saveForm,addf:addFish,
  edit:v=>openForm(order(v)),
- pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);render()},
- step:(v,e)=>{const l=D.lines[v];l.kg=fkg(Math.min(999,Math.max(.5,toKg(l.kg)+ +e.dataset.d)));document.querySelector(`[data-i=kg][data-v="${v}"]`).value=l.kg},
- give:v=>{const n=order(v).no;if(commit(()=>{order(v).done=Date.now()}))toast(t('s_give',{n}));render()},
- back:v=>{const n=order(v).no;if(commit(()=>{delete order(v).done}))toast(t('s_back',{n}));render()},
- del:v=>{const n=order(v).no;ask={m:t('q_del',{n}),b:t('del'),f:()=>{if(commit(()=>{S.orders=S.orders.filter(o=>o.id!==v)}))toast(t('s_del',{n}));render()}};render()},
- delf:v=>{ask={m:t('q_fish',{f:fname(fish(v))}),b:t('del'),f:()=>{commit(()=>{fish(v).off=1});render()}};render()},
- lang:v=>{commit(()=>{S.lang=v});render()},
- no:()=>{ask=null;render()},yes:()=>{const f=ask.f;ask=null;f()},
- upd:()=>{reloading=true;waiting.postMessage('update')},
- inst:async()=>{const e=installEv;installEv=null;await e.prompt();render()}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
-document.addEventListener('input',e=>{const el=e.target,k=el.dataset.i;if(!k||!D)return;
-  if(k==='kg')D.lines[el.dataset.v].kg=el.value;
-  if(k==='name')D.name=el.value;
-  if(k==='phone'){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,d=el.value.replace(/\D/g,''),p=0;
-    if(d.length>9&&d.startsWith('998')){d=d.slice(3);n-=3}
-    D.phone=d.slice(0,12);el.value=fph(D.phone);while(n>0&&p<el.value.length)if(/\d/.test(el.value[p++]))n--;el.setSelectionRange(p,p);
-    if(D.bad||D.phone.length>9)phMark()}});
-document.addEventListener('focusin',e=>{if(e.target.dataset.i==='kg')e.target.select()});
-document.addEventListener('focusout',e=>{if(e.target.dataset.i==='phone'&&D&&document.getElementById('phe'))phMark()});
+ accept:v=>move(v,o=>{o.st='open'},'s_acc'),
+ give:v=>move(v,o=>{o.st='done';o.done=Date.now()},'s_give'),
+ back:v=>move(v,o=>{o.st='open';delete o.done},'s_back'),
+ del:v=>{const o=order(v);ask={m:t(o.src==='app'?'q_dela':'q_del',{n:num(o)}),b:t('del'),f:()=>move(v,x=>{x.st='del'},'s_del')};render()},
+ delf:v=>{ask={m:t('q_fish',{f:fname(fish(v))}),b:t('del'),f:()=>{setCfg(()=>{fish(v).off=1});render()}};render()},
+ lang:v=>{commit(()=>{S.lang=v});langOpen=false;render()},
+ savetel:()=>{const d=$('#tel').value.replace(/\D/g,''),bad=!!d&&d.length!==9;$('#tele').hidden=!bad;$('#telf').classList.toggle('err',bad);
+   if(bad)return toast(t('e_ph'),1);if(setCfg(()=>{S.tel=full(d)}))toast(t('s_tel'))},
+ copy:()=>navigator.clipboard.writeText(CLIENT_URL).then(()=>toast(t('s_copy')),()=>toast(CLIENT_URL)),
+ chp:async()=>{const a=$('#p1').value,b=$('#p2').value;if(b.length<6)return toast(t('e_short'),1);
+   try{const r=await rpc('baliq_pass',{p_token:S.tok,p_old:a,p_new:b});if(r.err)return toast(t(r.err==='short'?'e_short':'e_bad'),1);$('#p1').value=$('#p2').value='';toast(t('s_pass'))}catch(e){toast(t('e_net'),1)}}});
+document.addEventListener('input',e=>{if(e.target.id==='tel'){phoneInput(e.target);$('#tele').hidden=true;$('#telf').classList.remove('err')}});
 document.addEventListener('change',e=>{const id=e.target.dataset.f;if(!id)return;const n=cap(e.target.value.trim()),f=fish(id);
   if(!n||dupe(n,id)){toast(n?t('e_dup',{f:n}):t('e_name'),1);e.target.value=fname(f);return}
-  if(n!==fname(f))commit(()=>{fish(id).n=n});e.target.value=fname(fish(id))});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nf')addFish();else if(e.key==='Enter'&&e.target.dataset.i)e.target.blur();
-  if(e.key==='Escape'){if(ask){ask=null;render()}else if(sheet)tryClose()}});
-addEventListener('storage',e=>{if(e.key===KEY){S=load();if(!sheet&&!ask)render()}});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!sheet)render()});
+  if(n!==fname(f))setCfg(()=>{fish(id).n=n});e.target.value=fname(fish(id))});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nf')addFish();if(e.key==='Enter'&&e.target.id==='pw')login();
+  if(e.key==='Escape'){if(ask||langOpen){ask=null;langOpen=false;render()}else if(sheet)tryClose()}});
 
-if('serviceWorker'in navigator){
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload()});
-  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
-    const see=()=>{if(r.waiting&&navigator.serviceWorker.controller){waiting=r.waiting;if(!sheet&&!ask)render()}};see();
-    r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{if(w.state==='installed')see()})});
-    const chk=()=>r.update().catch(()=>{});setInterval(chk,18e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{})}
+/* Keep the screen on, otherwise the phone sleeps and new orders are not heard. */
+const awake=()=>{if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{awake();if(!document.hidden)sync()});awake();
+addEventListener('online',sync);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(history.state)history.replaceState(null,'');
-let shown=dkey(Date.now());setInterval(()=>{if(dkey(Date.now())!==shown&&!sheet&&!ask){shown=dkey(Date.now());render()}},6e4);
-render();
+let shown=dkey(Date.now());setInterval(()=>{if(dkey(Date.now())!==shown&&calm()){shown=dkey(Date.now());render()}},6e4);
+render();sync();startPwa(()=>!sheet&&!ask&&!langOpen&&!!S.tok);

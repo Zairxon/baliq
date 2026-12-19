@@ -1,4 +1,4 @@
-:root{color-scheme:light;--bg:#eef5f6;--fg:#12313a;--mut:#58727a;--pri:#0c5f73;--pri2:#e0eff2;--bd:#cfdfe3;--ok:#1d7a4c;--bad:#b3261e}
+:root{color-scheme:light;--bg:#eef5f6;--fg:#12313a;--mut:#58727a;--pri:#223a3e;--pri2:#e1ebec;--bd:#cfdfe3;--ok:#1d7a4c;--bad:#b3261e}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#a9c3ca transparent}
 html{background:var(--bg)}
 body{margin:0;color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -73,3 +73,19 @@ label small{font-weight:400;color:var(--mut);font-size:14px}
 #toasts{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));left:16px;right:16px;pointer-events:none}
 #toasts div{max-width:440px;margin:0 auto 8px;background:#fff;border:1px solid var(--bd);border-left:5px solid var(--ok);border-radius:13px;padding:12px 14px;font-weight:600;box-shadow:0 6px 20px #12313a2e}
 #toasts .bad{border-left-color:var(--bad);color:var(--bad)}
+header img{height:40px;width:auto;display:block}
+header h1{line-height:1.15;min-width:0}
+header h1 small{display:block;font-size:13px;font-weight:500;opacity:.8}
+header .lb{padding:0 10px;font-weight:700;font-size:15px}
+.order.new{border:2px solid #d9822b;background:#fffaf2}
+.tag{display:inline-block;font-size:14px;font-weight:700;border-radius:99px;padding:3px 11px;background:var(--pri2);color:var(--pri)}
+.tag.new{background:#fde7cc;color:#7d430b}.tag.open{background:#d6f0e1;color:#135c38}.tag.del{background:#fbe3e1;color:var(--bad)}
+.note{background:#fff4e5;border:1px solid #f0c48f;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.hero{display:block;width:190px;margin:4px auto 14px}
+.btn:disabled{opacity:.6}
+.login{max-width:380px;margin:0 auto;padding:24px 20px}
+.login .btn{margin-top:14px}
+.qr{display:block;width:220px;height:220px;margin:0 auto 10px;border-radius:14px;border:1px solid var(--bd)}
+.mt{margin-top:8px}
+a.btn{display:block;text-align:center;text-decoration:none}
+.dlg .langs{margin-bottom:12px}
