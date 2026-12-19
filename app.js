@@ -8,7 +8,7 @@ function load(){
     if(o){s.lang=o.lang;s.fish=o.fish;s.cfgDirty=o.fish.some(f=>f.off||typeof f.n==='string')?1:0;
       s.orders=o.orders.map(x=>({...x,src:'desk',st:x.done?'done':'open'}));for(const x of s.orders)s.dirty[x.id]=1}}catch(e){}
   return s}
-let S=load(),tab='open',sheet=null,days=7,online=true,busy=false,logging=false;
+let S=load(),tab='open',per='d0',sheet=null,days=7,online=true,busy=false,logging=false;
 
 /* Change saved data and queue it for sending; when the phone refuses to store it, undo and say so. */
 function store(){localStorage.setItem(KEY,JSON.stringify(S))}
@@ -74,7 +74,19 @@ function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new';
   <div class="acts">${o.st==='done'?`<button class="btn full" data-a="back" data-v="${o.id}">${t('back')}</button>`:`<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button><button class="btn ic" data-a="edit" data-v="${o.id}" aria-label="${t('edit',{n:num(o)})}">${svg('pen')}</button>`}<button class="btn ic del" data-a="del" data-v="${o.id}" aria-label="${t('del')}">${svg('del')}</button></div></article>`}
 function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.set(l.f,(m.get(l.f)||0)+l.kg);
   return[...m].map(([f,k])=>`${esc(fname(fish(f)))} <b>${fkg(k)} ${t('kg')}</b>`).join(', ')}
+/* Report: handed-over orders by the day they were handed over. */
+const PER={d0:[0,0],yest:[1,1],d7:[6,0],d30:[29,0]};
+const dayAgo=n=>{const d=new Date();return dkey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n).getTime())};
+function repHTML(){const[a,b]=PER[per],from=dayAgo(a),to=dayAgo(b),os=S.orders.filter(o=>o.st==='done'&&dkey(o.done)>=from&&dkey(o.done)<=to);
+  const add=(m,k,kg,id)=>{const x=m.get(k)||{kg:0,ids:new Set()};x.kg+=kg;x.ids.add(id);m.set(k,x)},F=new Map(),G=new Map();
+  for(const o of os)for(const l of o.lines){add(F,l.f,l.kg,o.id);add(G,dkey(o.done),l.kg,o.id)}
+  const row=(n,x)=>`<div class="rrow"><span>${n}<small>${t('r_ord',{n:x.ids.size})}</small></span><b>${fkg(x.kg)} ${t('kg')}</b></div>`,app=os.filter(o=>o.src==='app').length,dd=k=>k.split('-').reverse().join('.');
+  return`<div class="per">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" aria-pressed="${k===per}" data-a="per" data-v="${k}">${t(k==='d0'?'today':k)}</button>`).join('')}</div><p class="total">${from===to?dd(from):dd(from)+' – '+dd(to)}</p>${!os.length?`<p class="empty">${t('r_no')}</p>`:`
+  <section class="rep"><div class="rrow big"><span>${t('r_kg')}</span><b>${fkg([...F.values()].reduce((s,x)=>s+x.kg,0))} ${t('kg')}</b></div><div class="rrow big"><span>${t('r_n')}</span><b>${os.length}</b></div><div class="rrow"><span>${t('r_app')}</span><b>${app}</b></div><div class="rrow"><span>${t('r_desk')}</span><b>${os.length-app}</b></div></section>
+  <h2 class="day">${t('r_fish')}</h2><section class="rep">${[...F].sort((x,y)=>y[1].kg-x[1].kg).map(([f,x])=>row(esc(fname(fish(f))),x)).join('')}</section>
+  ${from===to?'':`<h2 class="day">${t('r_day')}</h2><section class="rep">${[...G].sort((x,y)=>x[0]<y[0]?1:-1).map(([k,x])=>row(dd(k),x)).join('')}</section>`}`}`}
 function listHTML(){
+  if(tab==='rep')return repHTML();
   if(tab==='open'){const nw=S.orders.filter(o=>o.st==='new').sort((a,b)=>a.at-b.at),os=S.orders.filter(o=>o.st==='open').sort((a,b)=>a.at-b.at);
     if(!nw.length&&!os.length)return`<p class="empty">${t('none')}</p>`;
     return nw.map(orderHTML).join('')+(os.length?`<p class="total">${t('total')}: ${sums(os)}</p>`+os.map(orderHTML).join(''):'')}
@@ -86,7 +98,7 @@ const formHTML=()=>`<div class="sheet">${sheetHead(D.id?t('edit',{n:D.no}):t('ad
   <div class="save"><div class="in"><button class="btn pri full" data-a="save">${t('save')}</button></div></div></div>`;
 const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><div class="in">
   <h2>${t('lang')}</h2>${langsHTML()}
-  <h2>${t('fishes')}</h2>${S.fish.filter(f=>!f.off).map(f=>`<div class="frow"><div class="field"><input data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}" aria-label="${t('kind')}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div>`).join('')}
+  <h2>${t('fishes')}</h2><p class="total">${t('fish_h')}</p>${S.fish.filter(f=>!f.off).map(f=>`<div class="frow"><div class="field"><input data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}" aria-label="${t('kind')}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div>`).join('')}
   <div class="frow"><div class="field"><input id="nf" maxlength="40" autocomplete="off" placeholder="${t('newf')}" aria-label="${t('newf')}"></div><button class="btn pri" data-a="addf">${t('addf')}</button></div>
   <h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}
   <label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p>
@@ -99,7 +111,7 @@ function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st
   document.documentElement.lang=S.lang==='uzc'?'uz-Cyrl':S.lang==='uzl'?'uz':S.lang;
   $('#app').innerHTML=`<div ${sheet||d?'inert':''}>${!S.tok?loginHTML():`${head(`<button data-a="set" aria-label="${t('set')}">${svg('set')}</button>`)}<main class="in">
   ${updHTML()}${online?'':`<p class="note">${t('off')}</p>`}${pushCard()}
-  <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button></div>${listHTML()}</main>
+  <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button><button class="${tab==='rep'?'on':''}" data-a="tab" data-v="rep">${t('rep')}</button></div>${listHTML()}</main>
   <div class="dock"><div class="in"><button class="btn pri full" data-a="new">${t('add')}</button></div></div>`}</div>
   <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():''}</div>${dlgHTML()}`;
   const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark()}
@@ -121,7 +133,7 @@ const dupe=(n,id)=>S.fish.some(f=>!f.off&&f.id!==id&&fname(f).toLowerCase()===n.
 const setCfg=fn=>commit(()=>{fn();S.cfgDirty=(S.cfgDirty||0)+1});
 function addFish(){const i=$('#nf'),n=cap(i.value.trim());if(!n){i.focus();return toast(t('e_name'),1)}
   if(dupe(n))return toast(t('e_dup',{f:n}),1);
-  setCfg(()=>S.fish.push({id:'f'+Date.now().toString(36),n}));render()}
+  setCfg(()=>S.fish.push({id:'f'+Date.now().toString(36),n:[n,n,n,n]}));render()}
 async function login(){const p=$('#pw').value;if(!p||logging)return;logging=true;
   try{const r=await rpc('baliq_login',{p_pass:p});if(r.err)return toast(t(r.err==='locked'?'e_lock':'e_bad'),1);
     S.tok=r.token;S.rev=0;store();render();sync();pushOn()}catch(e){toast(t('e_net'),1)}finally{logging=false}}
@@ -130,7 +142,7 @@ async function login(){const p=$('#pw').value;if(!p||logging)return;logging=true
 function move(id,fn,msg){const o=order(id);if(!o){toast(t('e_gone'),1);return render()}
   const n=num(o);if(commit(()=>fn(order(id)),id))toast(t(msg,{n}));render()}
 Object.assign(A,{
- login,tab:v=>{tab=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:saveForm,addf:addFish,
+ login,tab:v=>{tab=v;scrollTo(0,0);render()},per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:saveForm,addf:addFish,
  edit:v=>openForm(order(v)),
  accept:v=>move(v,o=>{o.st='open'},'s_acc'),
  give:v=>move(v,o=>{o.st='done';o.done=Date.now()},'s_give'),
@@ -146,7 +158,7 @@ Object.assign(A,{
 document.addEventListener('input',e=>{if(e.target.id==='tel'){phoneInput(e.target);$('#tele').hidden=true;$('#telf').classList.remove('err')}});
 document.addEventListener('change',e=>{const id=e.target.dataset.f;if(!id)return;const n=cap(e.target.value.trim()),f=fish(id);
   if(!n||dupe(n,id)){toast(n?t('e_dup',{f:n}):t('e_name'),1);e.target.value=fname(f);return}
-  if(n!==fname(f))setCfg(()=>{fish(id).n=n});e.target.value=fname(fish(id))});
+  if(n!==fname(f))setCfg(()=>{const a=names(f);a[li()]=n;fish(id).n=a});e.target.value=fname(fish(id))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nf')addFish();if(e.key==='Enter'&&e.target.id==='pw')login();
   if(e.key==='Escape'){if(ask||langOpen){ask=null;langOpen=false;render()}else if(sheet)tryClose()}});
 

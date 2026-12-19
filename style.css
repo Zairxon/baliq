@@ -15,7 +15,7 @@ header button:active{background:#ffffff22}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{padding:12px 16px calc(100px + env(safe-area-inset-bottom))}
 .tabs{display:flex;background:#dbe8eb;border-radius:14px;padding:4px;margin-bottom:12px}
-.tabs button{flex:1;min-height:44px;border-radius:11px;font-weight:600;color:var(--mut)}
+.tabs button{flex:1 1 auto;min-height:44px;padding:1px 6px;font-size:15px;border-radius:11px;font-weight:600;color:var(--mut)}
 .tabs .on{background:#fff;color:var(--fg)}
 .total{font-size:15px;color:var(--mut);margin:0 2px 12px}
 .total b{color:var(--fg);white-space:nowrap}
@@ -87,5 +87,15 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .login .btn{margin-top:14px}
 .qr{display:block;width:220px;height:220px;margin:0 auto 10px;border-radius:14px;border:1px solid var(--bd)}
 .mt{margin-top:8px}
+.per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.per button{min-height:46px;padding:2px;border-radius:13px;background:#fff;border:1.5px solid var(--bd);font-weight:600;font-size:15px}
+.per .on{background:var(--pri);border-color:var(--pri);color:#fff}
+.rep{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:4px 14px}
+.rrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.rrow+.rrow{border-top:1px solid var(--bd)}
+.rrow span{min-width:0;overflow-wrap:anywhere}
+.rrow small{display:block;color:var(--mut);font-size:14px}
+.rrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rrow.big{font-size:19px;font-weight:700}
 a.btn{display:block;text-align:center;text-decoration:none}
 .dlg .langs{margin-bottom:12px}

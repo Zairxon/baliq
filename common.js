@@ -46,6 +46,19 @@ close:['Ёпиш','Yopish','Закрыть','Close'],
 no_:['Йўқ','Yo‘q','Нет','No'],
 set:['Созламалар','Sozlamalar','Настройки','Settings'],
 fishes:['Балиқ турлари','Baliq turlari','Виды рыбы','Fish list'],
+fish_h:['Ном фақат танланган тилда ўзгаради. Бошқа тилдагисини ёзиш учун юқорида тилни алмаштиринг.','Nom faqat tanlangan tilda o‘zgaradi. Boshqa tildagisini yozish uchun yuqorida tilni almashtiring.','Название меняется только на выбранном языке. Чтобы написать его на другом, переключите язык выше.','The name changes only in the selected language. To enter it in another one, switch the language above.'],
+rep:['Ҳисобот','Hisobot','Отчёт','Report'],
+yest:['Кеча','Kecha','Вчера','Yesterday'],
+d7:['7 кун','7 kun','7 дней','7 days'],
+d30:['30 кун','30 kun','30 дней','30 days'],
+r_n:['Берилган буюртмалар','Berilgan buyurtmalar','Выдано заказов','Orders handed over'],
+r_app:['Мижоз иловасидан','Mijoz ilovasidan','Из приложения клиента','From the customer app'],
+r_desk:['Регистратурада ёзилган','Registraturada yozilgan','Записано в регистратуре','Taken at reception'],
+r_kg:['Жами балиқ','Jami baliq','Всего рыбы','Total fish'],
+r_fish:['Балиқ турлари бўйича','Baliq turlari bo‘yicha','По видам рыбы','By fish'],
+r_day:['Кунлар бўйича','Kunlar bo‘yicha','По дням','By day'],
+r_ord:['буюртма: {n}','buyurtma: {n}','заказов: {n}','orders: {n}'],
+r_no:['Бу даврда берилган буюртма йўқ','Bu davrda berilgan buyurtma yo‘q','За это время выданных заказов нет','No orders were handed over in this period'],
 newf:['Янги балиқ номи','Yangi baliq nomi','Название новой рыбы','New fish name'],
 addf:['Қўшиш','Qo‘shish','Добавить','Add'],
 lang:['Тил','Til','Язык','Language'],
@@ -113,6 +126,7 @@ const t=(k,a={})=>T[k][li()].replace(/\{(\w)\}/g,(_,x)=>a[x]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const fish=id=>S.fish.find(f=>f.id===id);
+const names=f=>typeof f.n==='string'?[f.n,f.n,f.n,f.n]:[...f.n]; // one name per language
 const fname=f=>f?(typeof f.n==='string'?f.n:f.n[li()]):'—';
 const fkg=n=>{const s=String(Math.round(n*1000)/1000);return S.lang==='en'?s:s.replace('.',',')};
 const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
