@@ -6,7 +6,7 @@ import webpush from "npm:web-push@3.6.7";
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const LANGS = ["uzc", "uzl", "ru", "en"];
 const NEW = ["Янги буюртма № ", "Yangi buyurtma № ", "Новый заказ № ", "New order No. "];
-const KG = ["кг", "kg", "кг", "kg"];
+const KG = ["кг", "kg", "кг", "kg"], PCS = ["дона", "dona", "шт", "pcs"], SUM = ["сўм", "so‘m", "сум", "soum"];
 const TEST = [
   ["Сигнал ишлаяпти", "Янги буюртмалар ҳақида шундай хабар келади"],
   ["Signal ishlayapti", "Yangi buyurtmalar haqida shunday xabar keladi"],
@@ -39,6 +39,12 @@ async function send(hook: string, d: any, subs: any[], text: (l: number) => { ti
   }));
 }
 
+// deno-lint-ignore no-explicit-any
+function total(lines: any[], l: number) {
+  if (lines.some((x) => typeof x.p !== "number")) return "";
+  return " = " + String(lines.reduce((s, x) => s + Math.round(x.p * x.kg), 0)).replace(/\B(?=(\d{3})+$)/g, " ") + " " + SUM[l];
+}
+
 async function ring(hook: string, id: string) {
   for (let i = 0; i < REPEATS; i++) {
     if (i) await new Promise((r) => setTimeout(r, PAUSE));
@@ -49,7 +55,7 @@ async function ring(hook: string, id: string) {
     await send(hook, d, d.subs, (l) => ({
       title: NEW[l] + o.no,
       // deno-lint-ignore no-explicit-any
-      body: o.lines.map((x: any) => `${fish(x.f, l)} ${l === 3 ? x.kg : String(x.kg).replace(".", ",")} ${KG[l]}`).join(", ") + "\n" + [o.phone, o.name].filter(Boolean).join(" · "),
+      body: o.lines.map((x: any) => `${fish(x.f, l)} ${l === 3 ? x.kg : String(x.kg).replace(".", ",")} ${(d.fish.find((y: any) => y.id === x.f)?.x ? PCS : KG)[l]}`).join(", ") + total(o.lines, l) + "\n" + [o.phone, o.name].filter(Boolean).join(" · "),
     }), o.id);
   }
 }

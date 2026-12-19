@@ -12,9 +12,9 @@ const calm=()=>!ask&&!langOpen&&!/INPUT/.test(document.activeElement.tagName);
 async function pull(){if(busy)return;busy=true;const was=online;
   try{const r=await rpc('baliq_client_get',{p_ids:S.orders.map(o=>o.id)});online=true;
     const sig=JSON.stringify([S.fish,S.tel,S.orders]);let say=null;
-    S.fish=r.fish;S.tel=r.tel;
+    S.fish=[...r.fish,...r.extra];S.tel=r.tel;
     S.orders=S.orders.map(o=>{const n=r.orders.find(x=>x.id===o.id);if(n&&n.st!==o.st)say=n;return n||o});
-    const gone=D.lines.some(l=>!fish(l.f)||fish(l.f).off);if(gone)D.lines=D.lines.filter(l=>fish(l.f)&&!fish(l.f).off);
+    const gone=D.lines.some(l=>!fish(l.f)||fish(l.f).off);if(gone){D.lines=D.lines.filter(l=>fish(l.f)&&!fish(l.f).off);A.picked()}
     if(sig!==JSON.stringify([S.fish,S.tel,S.orders])||!was){store();if(calm())render()}
     if(say&&T['n_'+say.st]){toast(t('n_'+say.st,{n:say.no}),say.st==='del');beep()}}
   catch(e){online=false;if(was&&calm())render()}finally{busy=false}}
@@ -26,23 +26,24 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 const telA=()=>S.tel?`<a class="btn full mt" href="tel:${esc(S.tel.replace(/ /g,''))}">${t('call')}: ${esc(S.tel)}</a>`:'';
 const mineHTML=()=>S.orders.length?S.orders.map(o=>`<article class="order"><div class="top"><b>№ ${o.no}</b><span>${dkey(o.at)!==dkey(Date.now())?dm(o.at)+' · ':''}${hm(o.at)}</span></div><span class="tag ${o.st}">${t('st_'+o.st)}</span>${linesHTML(o.lines)}${o.st==='new'?`<div class="acts"><button class="btn full" data-a="ccl" data-v="${o.id}">${t('ccl')}</button></div>`:''}</article>`).join('')+telA():`<p class="empty">${t('none_m')}</p>`;
 const orderForm=()=>`<img class="hero" src="../logo.png" alt="Qumabad Baliq"><p class="empty" style="padding:0 0 16px">${t('take')}</p>
-  ${S.fish.length?`<div class="body" style="padding:0;overflow:visible">${formBody('myphone','myname')}</div>`:`<p class="empty">${t('load')}</p>`}${telA()}${instHTML()}<p class="ver">${t('ver')} ${APP_VERSION}</p>`;
+  ${S.fish.length?`<div class="body" style="padding:0;overflow:visible">${formBody('myphone','myname',true)}</div>`:`<p class="empty">${t('load')}</p>`}${telA()}${instHTML()}<p class="ver">${t('ver')} ${APP_VERSION}</p>`;
 function render(){const n=S.orders.filter(o=>o.st==='new'||o.st==='open').length;
   document.documentElement.lang=S.lang==='uzc'?'uz-Cyrl':S.lang==='uzl'?'uz':S.lang;
   $('#app').innerHTML=`<div ${ask||langOpen?'inert':''}><header><div class="in"><img src="../mark.png" alt=""><h1>Qumabad Baliq</h1>${langBtn()}</div></header><main class="in">
   ${updHTML()}${online?'':`<p class="note">${t('e_net')}</p>`}
   <div class="tabs"><button class="${tab==='order'?'on':''}" data-a="tab" data-v="order">${t('add')}</button><button class="${tab==='mine'?'on':''}" data-a="tab" data-v="mine">${t('mine')}${n?' · '+n:''}</button></div>${tab==='order'?orderForm():mineHTML()}</main>
-  ${tab==='order'&&S.fish.length?`<div class="dock"><div class="in"><button class="btn pri full" data-a="send" ${sending?'disabled':''}>${t(sending?'sending':'order')}</button></div></div>`:''}</div>${dlgHTML()}`;
+  ${tab==='order'&&S.fish.length?`<div class="dock"><div class="in"><button class="btn pri full" data-a="send" ${sending?'disabled':''}>${sending?t('sending'):t('order')+`<span data-sum>${btnSum()}</span>`}</button></div></div>`:''}</div>${dlgHTML()}`;
   if(D.bad&&$('#phe'))phMark(true)}
 
 /* D.id stays the same until the order is accepted by the server, so a retry never makes a second order. */
 async function send(){if(sending)return;const v=checkForm(true);if(!v)return;sending=true;D.bad=false;render();let err='e_net';
   try{const r=await rpc('baliq_client_order',{p_id:D.id,p_lines:v.lines,p_phone:v.phone,p_name:v.name});
     if(!r.err){S.orders=[{id:D.id,no:r.no,st:'new',lines:v.lines,at:Date.now()},...S.orders].slice(0,30);S.phone=v.phone;S.name=v.name;store();fresh();tab='mine';err=null;toast(t('sent',{n:r.no}));scrollTo(0,0)}
-    else err={many:'e_many',busy:'e_busy',fish:'e_off'}[r.err]||'e_net'}
+    else err={many:'e_many',busy:'e_busy',fish:'e_off',price:'e_price'}[r.err]||'e_net'}
   catch(e){}
-  sending=false;render();if(err){toast(t(err),1);if(err==='e_off')pull()}}
-Object.assign(A,{send,tab:v=>{tab=v;scrollTo(0,0);render()},lang:v=>{S.lang=v;langOpen=false;store();render()},
+  sending=false;render();if(err){toast(t(err),1);if(err==='e_off'||err==='e_price')pull()}}
+/* Extras go only together with fish. */
+Object.assign(A,{send,picked:()=>{if(!hasFish())D.lines=[]},tab:v=>{tab=v;scrollTo(0,0);render()},lang:v=>{S.lang=v;langOpen=false;store();render()},
  ccl:v=>{const o=S.orders.find(x=>x.id===v);ask={m:t('q_ccl',{n:o.no}),b:t('ccl'),f:async()=>{render();
    try{const r=await rpc('baliq_client_cancel',{p_id:v});const x=S.orders.find(y=>y.id===v);
      if(r.ok){x.st='del';store();render();toast(t('n_del',{n:x.no}))}else{await pull();toast(t('late'),1)}}catch(e){toast(t('e_net'),1)}}};render()}});

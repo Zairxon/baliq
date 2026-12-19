@@ -44,10 +44,11 @@ language sql security definer set search_path='' stable as $$
   select coalesce(max(no),0)+1 from public.baliq_orders
    where st in ('new','open') or (at at time zone 'Asia/Tashkent')::date=(now() at time zone 'Asia/Tashkent')::date $$;
 
--- Clean list of {f,kg}; null when anything is wrong. p_live: only fish that is on sale now.
+-- Clean list of {f,kg,p,c}: item, weight (or pieces for extras, x:1), price and cost at the time of the order; null when anything is wrong.
+-- p_live (customer order): only items on sale now, price and cost always come from the settings.
 create function public.baliq_lines(p jsonb, p_live boolean) returns jsonb
 language plpgsql security definer set search_path='' stable as $$
-declare e jsonb; r jsonb := '[]'; k numeric; fs jsonb;
+declare e jsonb; r jsonb := '[]'; k numeric; fs jsonb; x jsonb; s jsonb;
 begin
   if p is null or jsonb_typeof(p)<>'array' then return null; end if;
   if jsonb_array_length(p) not between 1 and 30 then return null; end if;
@@ -56,8 +57,15 @@ begin
     if jsonb_typeof(e)<>'object' or jsonb_typeof(e->'f') is distinct from 'string' or jsonb_typeof(e->'kg') is distinct from 'number' or length(e->>'f')>24 then return null; end if;
     k := round((e->>'kg')::numeric,3);
     if k<=0 or k>=1000 then return null; end if;
-    if p_live and not exists(select 1 from jsonb_array_elements(fs) x where x->>'id'=e->>'f' and coalesce(x->>'off','')='') then return null; end if;
-    r := r || jsonb_build_object('f',e->>'f','kg',k);
+    s := e;
+    if p_live then
+      select v into x from jsonb_array_elements(fs) v where v->>'id'=e->>'f' and coalesce(v->>'off','')='';
+      if x is null or (x ? 'x' and k<>trunc(k)) then return null; end if;
+      s := x;
+    end if;
+    r := r || (jsonb_build_object('f',e->>'f','kg',k)
+      || case when jsonb_typeof(s->'p')='number' and (s->>'p')::numeric between 0 and 1e9 then jsonb_build_object('p',s->'p') else '{}' end
+      || case when jsonb_typeof(s->'c')='number' and (s->>'c')::numeric between 0 and 1e9 then jsonb_build_object('c',s->'c') else '{}' end);
   end loop;
   return r;
 end $$;
@@ -136,20 +144,27 @@ end $$;
 -- Customer side. An order is readable only by its own random id; phones and names are never returned.
 create function public.baliq_client_get(p_ids text[]) returns jsonb
 language sql security definer set search_path='' stable as $$
-  select jsonb_build_object('fish',c.fish,'tel',c.tel,'orders',coalesce((select jsonb_agg(jsonb_build_object('id',id,'no',no,'st',st,'lines',lines,
+  select jsonb_build_object(
+    'fish',coalesce((select jsonb_agg(v-'c' order by i) from jsonb_array_elements(c.fish) with ordinality q(v,i) where not v ? 'x'),'[]'),
+    'extra',coalesce((select jsonb_agg(v-'c' order by i) from jsonb_array_elements(c.fish) with ordinality q(v,i) where v ? 'x'),'[]'),
+    'tel',c.tel,'orders',coalesce((select jsonb_agg(jsonb_build_object('id',id,'no',no,'st',st,
+      'lines',(select jsonb_agg(v-'c' order by i) from jsonb_array_elements(lines) with ordinality q(v,i)),
       'at',floor(extract(epoch from at)*1000)) order by at desc) from public.baliq_orders where src='app' and id=any(p_ids[1:30])),'[]'))
     from public.baliq_cfg c $$;
 
 create function public.baliq_client_order(p_id text, p_lines jsonb, p_phone text, p_name text) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare l jsonb; n int;
+declare l jsonb; n int; fs jsonb;
 begin
   if coalesce(p_id,'') !~ '^[a-z0-9]{20}$' or public.baliq_phone(coalesce(p_phone,''))='' or length(p_lines::text)>4000 then return jsonb_build_object('err','bad'); end if;
-  l := public.baliq_lines(p_lines,true);
-  if l is null then return jsonb_build_object('err','fish'); end if;
   perform public.baliq_lock();
   select no into n from public.baliq_orders where id=p_id;
   if found then return jsonb_build_object('no',n); end if;
+  l := public.baliq_lines(p_lines,true);
+  select fish into fs from public.baliq_cfg;
+  if l is null or not exists(select 1 from jsonb_array_elements(l) e join jsonb_array_elements(fs) x on x->>'id'=e->>'f' where not x ? 'x') then return jsonb_build_object('err','fish'); end if;
+  if exists(select 1 from jsonb_array_elements(p_lines) e join jsonb_array_elements(fs) x on x->>'id'=e->>'f'
+    where e ? 'p' and e->'p' is distinct from coalesce(x->'p','null')) then return jsonb_build_object('err','price'); end if;
   if (select count(*) from public.baliq_orders where phone=p_phone and st='new')>=3 then return jsonb_build_object('err','many'); end if;
   if (select count(*) from public.baliq_orders where src='app' and at>now()-interval '10 minutes')>=60 then return jsonb_build_object('err','busy'); end if;
   insert into public.baliq_orders(id,no,st,src,lines,phone,name,rev)
@@ -173,4 +188,4 @@ grant execute on function public.baliq_login(text), public.baliq_pass(uuid,text,
 
 -- The password is random here and set separately, outside this file.
 insert into public.baliq_cfg(pass_hash,fish) values(extensions.crypt(gen_random_uuid()::text,extensions.gen_salt('bf')),
- '[{"id":"carp","n":["Зоғора балиқ","Zog‘ora baliq","Сазан","Carp"]},{"id":"silver","n":["Дўнгпешона","Do‘ngpeshona","Толстолобик","Silver carp"]},{"id":"amur","n":["Оқ амур","Oq amur","Белый амур","Grass carp"]},{"id":"catfish","n":["Лаққа","Laqqa","Сом","Catfish"]},{"id":"zander","n":["Судак","Sudak","Судак","Zander"]},{"id":"trout","n":["Гулмоҳи","Gulmohi","Форель","Trout"]}]');
+ '[{"id":"carp","n":["Зоғора балиқ","Zog‘ora baliq","Сазан","Carp"]},{"id":"silver","n":["Дўнгпешона","Do‘ngpeshona","Толстолобик","Silver carp"]},{"id":"amur","n":["Оқ амур","Oq amur","Белый амур","Grass carp"]},{"id":"catfish","n":["Лаққа","Laqqa","Сом","Catfish"]},{"id":"zander","n":["Судак","Sudak","Судак","Zander"]},{"id":"trout","n":["Гулмоҳи","Gulmohi","Форель","Trout"]},{"id":"sauce","x":1,"n":["Соус","Sous","Соус","Sauce"]},{"id":"bread","x":1,"n":["Нон","Non","Хлеб","Bread"]}]');

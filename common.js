@@ -47,6 +47,21 @@ no_:['Йўқ','Yo‘q','Нет','No'],
 set:['Созламалар','Sozlamalar','Настройки','Settings'],
 fishes:['Балиқ турлари','Baliq turlari','Виды рыбы','Fish list'],
 fish_h:['Ном фақат танланган тилда ўзгаради. Бошқа тилдагисини ёзиш учун юқорида тилни алмаштиринг.','Nom faqat tanlangan tilda o‘zgaradi. Boshqa tildagisini yozish uchun yuqorida tilni almashtiring.','Название меняется только на выбранном языке. Чтобы написать его на другом, переключите язык выше.','The name changes only in the selected language. To enter it in another one, switch the language above.'],
+sum:['сўм','so‘m','сум','soum'],
+pcs:['дона','dona','шт','pcs'],
+extra:['Қўшимча','Qo‘shimcha','Дополнительно','Extras'],
+newx:['Янги қўшимча','Yangi qo‘shimcha','Новое дополнение','New extra'],
+price_kg:['1 кг нархи','1 kg narxi','Цена за 1 кг','Price per kg'],
+price_pc:['1 дона нархи','1 dona narxi','Цена за 1 шт','Price per piece'],
+cost:['Таннархи','Tannarxi','Себестоимость','Cost price'],
+cost_h:['Таннархни мижозлар кўрмайди. У фойдани ҳисоблаш учун керак.','Tannarxni mijozlar ko‘rmaydi. U foydani hisoblash uchun kerak.','Себестоимость клиенты не видят. Она нужна для расчёта прибыли.','Customers do not see the cost price. It is used to calculate profit.'],
+nopr:['Нархи кўрсатилмаган: {f}','Narxi ko‘rsatilmagan: {f}','Цена не указана: {f}','No price set: {f}'],
+nocost:['Фойдани кўриш учун созламаларда таннархни киритинг: {f}','Foydani ko‘rish uchun sozlamalarda tannarxni kiriting: {f}','Чтобы видеть прибыль, укажите в настройках себестоимость: {f}','To see the profit, enter the cost price in settings: {f}'],
+e_cnt:['{f}: сонини киритинг','{f}: sonini kiriting','{f}: укажите количество','{f}: enter the quantity'],
+e_price:['Нархлар янгиланди. Суммани текшириб, қайта юборинг','Narxlar yangilandi. Summani tekshirib, qayta yuboring','Цены обновились. Проверьте сумму и отправьте ещё раз','Prices have changed. Check the total and send again'],
+cnt:['Сони','Soni','Количество','Quantity'],
+r_rev:['Тушум','Tushum','Выручка','Revenue'],
+r_prof:['Фойда','Foyda','Прибыль','Profit'],
 rep:['Ҳисобот','Hisobot','Отчёт','Report'],
 yest:['Кеча','Kecha','Вчера','Yesterday'],
 d7:['7 кун','7 kun','7 дней','7 days'],
@@ -129,6 +144,14 @@ const fish=id=>S.fish.find(f=>f.id===id);
 const names=f=>typeof f.n==='string'?[f.n,f.n,f.n,f.n]:[...f.n]; // one name per language
 const fname=f=>f?(typeof f.n==='string'?f.n:f.n[li()]):'—';
 const fkg=n=>{const s=String(Math.round(n*1000)/1000);return S.lang==='en'?s:s.replace('.',',')};
+const fm=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0'+t('sum');
+/* Extras (sauce, bread) have x:1 and are counted in pieces; a line keeps the price it was ordered at. */
+const isX=id=>!!(fish(id)||{}).x;
+const unit=id=>t(isX(id)?'pcs':'kg');
+const price=(l,k='p')=>l[k]??(fish(l.f)||{})[k]??null;
+const cost1=(l,kg)=>price(l)===null?null:Math.round(price(l)*kg);
+const total=ls=>{let sum=0;const no=[];for(const l of ls){const s=cost1(l,l.kg);if(s===null)no.push(fname(fish(l.f)));else sum+=s}return{sum,no}};
+const priceOf=f=>typeof f.p==='number'?fm(f.p)+' / '+t(f.x?'pcs':'kg'):'';
 const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
 const two=n=>String(n).padStart(2,'0');
 const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
@@ -153,7 +176,8 @@ function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200]);if(!audi
 /* browsers allow sound only after the first touch */
 addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume()}catch(e){}});
 
-const linesHTML=ls=>ls.map(l=>`<div class="fish"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${t('kg')}</span></div>`).join('');
+const linesHTML=ls=>{const{sum,no}=total(ls);return ls.map(l=>{const s=cost1(l,l.kg);return`<div class="fish${isX(l.f)?' x':''}"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${unit(l.f)}${s===null?'':`<small>${fm(s)}</small>`}</span></div>`}).join('')+
+  (no.length<ls.length?`<div class="sum"><span>${t('total')}</span><b>${fm(sum)}</b></div>${no.length?`<p class="nopr">${esc(t('nopr',{f:no.join(', ')}))}</p>`:''}`:'')};
 const updHTML=()=>waiting?`<div class="upd"><span>${t('upd')}</span><button class="btn pri" data-a="upd">${t('updb')}</button></div>`:'';
 const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 const instHTML=()=>standalone?'':installEv?`<button class="btn full mt" data-a="inst">${t('inst')}</button>`:/iPhone|iPad/.test(navigator.userAgent)?`<p class="ver">${t('ios')}</p>`:'';
@@ -163,8 +187,16 @@ const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><di
   :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
 /* Order form: fish, weight, phone, name */
-const formBody=(ph,nm)=>`<h2>${t('kind')}</h2><div class="kinds">${S.fish.filter(f=>!f.off||D.lines.some(l=>l.f===f.id)).map(f=>{const on=D.lines.some(l=>l.f===f.id);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}">${esc(fname(f))}</button>`}).join('')}</div>
-  ${D.lines.length?`<h2>${t('weight')}</h2>`:''}${D.lines.map((l,i)=>`<div class="wline"><b>${esc(fname(fish(l.f)))}</b><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-0.5" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="decimal" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${t('weight')}"><span>${t('kg')}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="0.5" aria-label="${t('more')}">+</button></div></div>`).join('')}
+const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}">${esc(fname(f))}${pr?`<small>${pr}</small>`:''}</button>`}).join('');
+const qty=l=>{const n=toKg(l.kg);return isX(l.f)&&n%1?0:n};
+const lineSum=l=>{const s=cost1(l,qty(l));return s===null?'':fm(s)};
+const btnSum=()=>{const r=total(D.lines.map(l=>({...l,kg:qty(l)})));return r.sum&&!r.no.length?' · '+fm(r.sum):''};
+const reSum=()=>{document.querySelectorAll('[data-s]').forEach(e=>{e.textContent=lineSum(D.lines[e.dataset.s])});const b=$('[data-sum]');if(b)b.textContent=btnSum()};
+const wlines=x=>D.lines.map((l,i)=>{if(isX(l.f)!==x)return'';const d=x?1:.5,n=t(x?'cnt':'weight');return`<div class="wline"><div class="wtop"><b>${esc(fname(fish(l.f)))}</b><span data-s="${i}">${lineSum(l)}</span></div><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-${d}" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="${x?'numeric':'decimal'}" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${n}"><span>${unit(l.f)}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="${d}" aria-label="${t('more')}">+</button></div></div>`}).join('');
+const hasFish=()=>D.lines.some(l=>!isX(l.f));
+const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(false)}</div>
+  ${hasFish()?`<h2>${t('weight')}</h2>`:''}${wlines(false)}
+  ${(hasFish()||!xLater)&&kinds(true)?`<h2>${t('extra')}</h2><div class="kinds">${kinds(true)}</div>${wlines(true)}`:''}
   <label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
   <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div>`;
 const phBad=()=>!!D.phone&&D.phone.length!==9;
@@ -172,9 +204,9 @@ function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf'
 /* Returns the checked order, or null after showing what is wrong. */
 function checkForm(needPhone){
   if(!D.lines.length){toast(t('e_fish'),1);return null}
-  for(const[i,l]of D.lines.entries())if(!toKg(l.kg)){toast(t('e_kg',{f:fname(fish(l.f))}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}
+  for(const[i,l]of D.lines.entries())if(!qty(l)){toast(t(isX(l.f)?'e_cnt':'e_kg',{f:fname(fish(l.f))}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}
   if(phBad()||needPhone&&!D.phone){phMark(true);$('#ph').focus();toast(t('e_ph'),1);return null}
-  return{lines:D.lines.map(l=>({f:l.f,kg:toKg(l.kg)})),phone:full(D.phone),name:cap(D.name.trim())}}
+  return{lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')})})),phone:full(D.phone),name:cap(D.name.trim())}}
 
 /* Keep "99 999 99 99" while typing or pasting; returns the digits. */
 function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,d=el.value.replace(/\D/g,''),p=0;
@@ -182,15 +214,15 @@ function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,
   d=d.slice(0,12);el.value=fph(d);while(n>0&&p<el.value.length)if(/\d/.test(el.value[p++]))n--;el.setSelectionRange(p,p);return d}
 
 const A={
- pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);render()},
- step:(v,e)=>{const l=D.lines[v];l.kg=fkg(Math.min(999,Math.max(.5,toKg(l.kg)+ +e.dataset.d)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg},
+ pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);if(A.picked)A.picked();render()},
+ step:(v,e)=>{const l=D.lines[v],x=isX(l.f),n=toKg(l.kg)+ +e.dataset.d;l.kg=fkg(Math.min(999,Math.max(x?1:.5,x?Math.round(n):n)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg;reSum()},
  langs:()=>{langOpen=!langOpen;render()},
  no:()=>{ask=null;render()},yes:()=>{const f=ask.f;ask=null;f()},
  upd:()=>{reloading=true;waiting.postMessage('update')},
  inst:async()=>{const e=installEv;installEv=null;await e.prompt();render()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('input',e=>{const el=e.target,k=el.dataset.i;if(!k||!D)return;
-  if(k==='kg')D.lines[el.dataset.v].kg=el.value;
+  if(k==='kg'){D.lines[el.dataset.v].kg=el.value;reSum()}
   if(k==='name')D.name=el.value;
   if(k==='phone'){D.phone=phoneInput(el);if(D.bad||D.phone.length>9)phMark()}});
 document.addEventListener('focusin',e=>{if(e.target.dataset.i==='kg')e.target.select()});
