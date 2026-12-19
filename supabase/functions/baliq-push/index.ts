@@ -1,0 +1,68 @@
+// Sends a push to every reception phone when a customer orders, and repeats it until the order is accepted.
+// Called only by the database (see push.sql), which proves itself with the hook secret.
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import webpush from "npm:web-push@3.6.7";
+
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
+const LANGS = ["uzc", "uzl", "ru", "en"];
+const NEW = ["Янги буюртма № ", "Yangi buyurtma № ", "Новый заказ № ", "New order No. "];
+const KG = ["кг", "kg", "кг", "kg"];
+const TEST = [
+  ["Сигнал ишлаяпти", "Янги буюртмалар ҳақида шундай хабар келади"],
+  ["Signal ishlayapti", "Yangi buyurtmalar haqida shunday xabar keladi"],
+  ["Сигнал работает", "Так будут приходить новые заказы"],
+  ["The signal works", "New orders will arrive like this"],
+];
+const REPEATS = 3, PAUSE = 45_000;
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+// deno-lint-ignore no-explicit-any
+async function load(hook: string, id: string | null): Promise<any> {
+  const { data, error } = await db.rpc("baliq_push_data", { p_hook: hook, p_id: id });
+  if (error) throw error;
+  return data;
+}
+
+// deno-lint-ignore no-explicit-any
+async function send(hook: string, d: any, subs: any[], text: (l: number) => { title: string; body: string }, tag: string) {
+  const vapidDetails = { subject: "https://zairxon.github.io/baliq/", publicKey: d.pub, privateKey: d.priv };
+  await Promise.all(subs.map(async (s) => {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify({ ...text(LANGS.indexOf(s.lang)), tag }),
+        { vapidDetails, TTL: 900, urgency: "high", topic: tag });
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      if (code === 404 || code === 410) await db.rpc("baliq_push_gone", { p_hook: hook, p_endpoint: s.endpoint });
+      else console.error("push failed", code, (e as Error).message);
+    }
+  }));
+}
+
+async function ring(hook: string, id: string) {
+  for (let i = 0; i < REPEATS; i++) {
+    if (i) await new Promise((r) => setTimeout(r, PAUSE));
+    const d = await load(hook, id), o = d?.order;
+    if (!o || o.st !== "new") return;
+    // deno-lint-ignore no-explicit-any
+    const fish = (f: string, l: number) => { const x = d.fish.find((y: any) => y.id === f); return x ? (typeof x.n === "string" ? x.n : x.n[l]) : "—"; };
+    await send(hook, d, d.subs, (l) => ({
+      title: NEW[l] + o.no,
+      // deno-lint-ignore no-explicit-any
+      body: o.lines.map((x: any) => `${fish(x.f, l)} ${l === 3 ? x.kg : String(x.kg).replace(".", ",")} ${KG[l]}`).join(", ") + "\n" + [o.phone, o.name].filter(Boolean).join(" · "),
+    }), o.id);
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response(null, { status: 405 });
+  const b = await req.json().catch(() => null);
+  if (typeof b?.hook !== "string") return new Response(null, { status: 403 });
+  const d = await load(b.hook, null);
+  if (!d) return new Response(null, { status: 403 });
+  if (typeof b.test === "string") {
+    // deno-lint-ignore no-explicit-any
+    await send(b.hook, d, d.subs.filter((s: any) => s.endpoint === b.test), (l) => ({ title: TEST[l][0], body: TEST[l][1] }), "test");
+  } else if (typeof b.id === "string") EdgeRuntime.waitUntil(ring(b.hook, b.id).catch((e) => console.error(e)));
+  return new Response("ok");
+});

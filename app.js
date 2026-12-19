@@ -37,9 +37,29 @@ async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
     try{store()}catch(e){toast(t('e_store'),1)}
     if(news){if(!first)tab='open';toast(t('s_new',{n:news.no}));beep();lastBeep=Date.now()}else if(gone){toast(t('s_ccl',{n:gone.no}),1);beep()}
     if((r.orders.length||r.cfg||!was)&&calm())render();
+    tidy();
     again=Object.keys(S.dirty).length>0||S.cfgDirty>0}
   catch(e){online=false;if(was&&calm())render()}
   finally{busy=false;if(again)sync()}}
+
+/* Push: the server rings this phone when a customer orders, even when the app is closed. */
+const VAPID='BPHCS-_t_UdPbQsvKcINcgyjB94CyKqJ4TJQx-79Y2UQrYL8VLAilYt_XfMojePTX8xiQ-XRMDvYNJpumLbKiv8';
+const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+let pushSub=null;
+const pushState=()=>!canPush?'old':Notification.permission==='denied'?'no':pushSub?'ok':'ask';
+async function pushOn(byHand){if(!canPush||!S.tok)return;
+  try{if(Notification.permission==='default'){if(!byHand)return;await Notification.requestPermission()}
+    if(Notification.permission==='granted'){const r=await navigator.serviceWorker.ready;
+      const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+      const k=s.toJSON(),a=await rpc('baliq_push_on',{p_token:S.tok,p_endpoint:k.endpoint,p_p256dh:k.keys.p256dh,p_auth:k.keys.auth,p_lang:S.lang});
+      if(a.err)throw Error(a.err);pushSub=s;if(byHand)toast(t('sig_ok'))}}
+  catch(e){pushSub=null;if(byHand)toast(t('sig_err'),1)}
+  if(byHand||calm())render()}
+async function pushTest(){try{const r=await rpc('baliq_push_test',{p_token:S.tok,p_endpoint:pushSub.endpoint});if(r.err)throw Error(r.err);toast(t('sig_sent'))}catch(e){toast(t('e_net'),1)}}
+/* Remove notifications of orders that are already accepted or cancelled. */
+const tidy=()=>{if(canPush)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(ns=>ns.forEach(n=>{if(n.tag!=='test'&&!S.orders.some(o=>o.id===n.tag&&o.st==='new'))n.close()})).catch(()=>{})};
+if(canPush)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='sync')sync()});
+const pushCard=()=>pushState()==='ask'?`<div class="upd"><span>${t('sig_ask')}</span><button class="btn pri" data-a="push">${t('sig_on')}</button></div>`:pushState()==='no'?`<p class="note">${t('sig_no')}</p>`:'';
 
 /* New customer orders keep ringing until someone accepts them. */
 let lastBeep=0,lastSync=0;
@@ -68,6 +88,7 @@ const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><d
   <h2>${t('lang')}</h2>${langsHTML()}
   <h2>${t('fishes')}</h2>${S.fish.filter(f=>!f.off).map(f=>`<div class="frow"><div class="field"><input data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}" aria-label="${t('kind')}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div>`).join('')}
   <div class="frow"><div class="field"><input id="nf" maxlength="40" autocomplete="off" placeholder="${t('newf')}" aria-label="${t('newf')}"></div><button class="btn pri" data-a="addf">${t('addf')}</button></div>
+  <h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}
   <label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p>
   <h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button>
   <h2>${t('chp')}</h2><div class="field"><input id="p1" type="password" autocomplete="current-password" placeholder="${t('oldp')}" aria-label="${t('oldp')}"></div><div class="field mt"><input id="p2" type="password" autocomplete="new-password" placeholder="${t('newp')}" aria-label="${t('newp')}"></div><button class="btn full mt" data-a="chp">${t('chp')}</button>
@@ -77,7 +98,7 @@ const loginHTML=()=>`${head(langBtn())}<div class="login">${updHTML()}<img class
 function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st==='new'||o.st==='open').length,d=ask||langOpen;
   document.documentElement.lang=S.lang==='uzc'?'uz-Cyrl':S.lang==='uzl'?'uz':S.lang;
   $('#app').innerHTML=`<div ${sheet||d?'inert':''}>${!S.tok?loginHTML():`${head(`<button data-a="set" aria-label="${t('set')}">${svg('set')}</button>`)}<main class="in">
-  ${updHTML()}${online?'':`<p class="note">${t('off')}</p>`}
+  ${updHTML()}${online?'':`<p class="note">${t('off')}</p>`}${pushCard()}
   <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button></div>${listHTML()}</main>
   <div class="dock"><div class="in"><button class="btn pri full" data-a="new">${t('add')}</button></div></div>`}</div>
   <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():''}</div>${dlgHTML()}`;
@@ -103,7 +124,7 @@ function addFish(){const i=$('#nf'),n=cap(i.value.trim());if(!n){i.focus();retur
   setCfg(()=>S.fish.push({id:'f'+Date.now().toString(36),n}));render()}
 async function login(){const p=$('#pw').value;if(!p||logging)return;logging=true;
   try{const r=await rpc('baliq_login',{p_pass:p});if(r.err)return toast(t(r.err==='locked'?'e_lock':'e_bad'),1);
-    S.tok=r.token;S.rev=0;store();render();sync()}catch(e){toast(t('e_net'),1)}finally{logging=false}}
+    S.tok=r.token;S.rev=0;store();render();sync();pushOn()}catch(e){toast(t('e_net'),1)}finally{logging=false}}
 
 /* Change one order's status. A customer may have cancelled it a moment ago. */
 function move(id,fn,msg){const o=order(id);if(!o){toast(t('e_gone'),1);return render()}
@@ -116,7 +137,7 @@ Object.assign(A,{
  back:v=>move(v,o=>{o.st='open';delete o.done},'s_back'),
  del:v=>{const o=order(v);ask={m:t(o.src==='app'?'q_dela':'q_del',{n:num(o)}),b:t('del'),f:()=>move(v,x=>{x.st='del'},'s_del')};render()},
  delf:v=>{ask={m:t('q_fish',{f:fname(fish(v))}),b:t('del'),f:()=>{setCfg(()=>{fish(v).off=1});render()}};render()},
- lang:v=>{commit(()=>{S.lang=v});langOpen=false;render()},
+ lang:v=>{commit(()=>{S.lang=v});langOpen=false;render();pushOn()},push:()=>pushOn(true),ptest:pushTest,
  savetel:()=>{const d=$('#tel').value.replace(/\D/g,''),bad=!!d&&d.length!==9;$('#tele').hidden=!bad;$('#telf').classList.toggle('err',bad);
    if(bad)return toast(t('e_ph'),1);if(setCfg(()=>{S.tel=full(d)}))toast(t('s_tel'))},
  copy:()=>navigator.clipboard.writeText(CLIENT_URL).then(()=>toast(t('s_copy')),()=>toast(CLIENT_URL)),
@@ -136,4 +157,4 @@ addEventListener('online',sync);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(history.state)history.replaceState(null,'');
 let shown=dkey(Date.now());setInterval(()=>{if(dkey(Date.now())!==shown&&calm()){shown=dkey(Date.now());render()}},6e4);
-render();sync();startPwa(()=>!sheet&&!ask&&!langOpen&&!!S.tok);
+render();sync();pushOn();startPwa(()=>!sheet&&!ask&&!langOpen&&!!S.tok);
