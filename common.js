@@ -77,7 +77,10 @@ e_por:['Бу маҳсулотнинг кирими бор, ўлчов бирли
 r_buy:['Харид қилинди','Xarid qilindi','Закуплено','Purchased'],
 r_loss:['Қайта санашда камайди','Qayta sanashda kamaydi','Списано при пересчёте','Written off at recount'],
 fish_b:['Балиқ','Baliq','Рыба','Fish'],
-q_rdy:['Буюртма неча дақиқада тайёр бўлади?','Buyurtma necha daqiqada tayyor bo‘ladi?','Через сколько минут будет готов заказ?','In how many minutes will the order be ready?'],
+q_rdy:['Буюртма қачон тайёр бўлади?','Buyurtma qachon tayyor bo‘ladi?','Когда будет готов заказ?','When will the order be ready?'],
+by_time:['Ёки аниқ вақтни кўрсатинг','Yoki aniq vaqtni ko‘rsating','Или укажите точное время','Or set an exact time'],
+e_time:['Вақтни тўғри киритинг, масалан 18:30','Vaqtni to‘g‘ri kiriting, masalan 18:30','Введите время правильно, например 18:30','Enter a valid time, for example 18:30'],
+e_past:['Бу вақт ўтиб кетган','Bu vaqt o‘tib ketgan','Это время уже прошло','This time has already passed'],
 mins:['дақ','daq','мин','min'],
 set_rdy:['Тайёр бўлиш вақтини белгилаш','Tayyor bo‘lish vaqtini belgilash','Указать время готовности','Set the ready time'],
 rdy_at:['Тахминан {h} да тайёр','Taxminan {h} da tayyor','Готов примерно в {h}','Ready at about {h}'],
@@ -90,6 +93,9 @@ nx:['Янги қўшимча','Yangi qo‘shimcha','Новое дополнен�
 no_pr:['Нархи кўрсатилмаган','Narxi ko‘rsatilmagan','Цена не указана','No price set'],
 s_item:['Қўшилди: {f}. Энди нархини киритинг','Qo‘shildi: {f}. Endi narxini kiriting','Добавлено: {f}. Теперь укажите цену','Added: {f}. Now set the price'],
 s_idel:['Рўйхатдан ўчирилди: {f}','Ro‘yxatdan o‘chirildi: {f}','Удалено из списка: {f}','Removed from the list: {f}'],
+csig_ask:['Буюртма қабул қилинганда ва тайёр бўлиш вақти ҳақида хабар келсин','Buyurtma qabul qilinganda va tayyor bo‘lish vaqti haqida xabar kelsin','Сообщить, когда заказ примут и к какому времени он будет готов','Tell me when the order is accepted and when it will be ready'],
+csig_ok:['Хабарнома ёқилди, у илова ёпиқ бўлса ҳам келади','Xabarnoma yoqildi, u ilova yopiq bo‘lsa ham keladi','Уведомления включены, они придут и при закрытом приложении','Notifications are on, they arrive even when the app is closed'],
+csig_old:['Қабул қилинганини билиш учун шу саҳифани очиб қўйинг ёки иловани телефонга ўрнатинг','Qabul qilinganini bilish uchun shu sahifani ochib qo‘ying yoki ilovani telefonga o‘rnating','Чтобы узнать о принятии заказа, не закрывайте страницу или установите приложение на телефон','To learn when the order is accepted, keep this page open or install the app on the phone'],
 sum:['сўм','so‘m','сум','soum'],
 pcs:['дона','dona','шт','pcs'],
 extra:['Қўшимча','Qo‘shimcha','Дополнительно','Extras'],
@@ -188,6 +194,9 @@ const fkg=n=>{const s=String(Math.round(n*1000)/1000);return S.lang==='en'?s:s.r
 const fm=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0'+t('sum');
 /* Extras (sauce, bread) have x:1 and are counted in pieces; a line keeps the price it was ordered at. */
 const isX=id=>!!(fish(id)||{}).x;
+/* every item has its own colour on the side */
+const HUE=['#2a8c9c','#3f6fb5','#d9822b','#c2554d','#7a5bb0','#3f9160','#b58a1e','#5c7480'];
+const col=id=>`style="--c:${HUE[Math.max(0,S.fish.findIndex(f=>f.id===id))%HUE.length]}"`;
 const unit=id=>t(isX(id)?'pcs':'kg');
 /* What is left in sold units; null when the item is not tracked yet. The customer sees it only when it is low. */
 const stk=id=>(S.stock||{})[id]||null;
@@ -198,7 +207,7 @@ const total=ls=>{let sum=0;const no=[];for(const l of ls){const s=cost1(l,l.kg);
 const priceOf=f=>typeof f.p==='number'?fm(f.p)+' / '+t(f.x?'pcs':'kg'):'';
 const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
 /* o.rdy: when the order should be ready; the text counts down by itself */
-const rdyTxt=r=>{const n=Math.round((r-Date.now())/6e4);return t(n>0?'rdy_in':'rdy_at',{h:hm(r),n})};
+const rdyTxt=r=>{const n=Math.round((r-Date.now())/6e4);return t(n>0&&n<=90?'rdy_in':'rdy_at',{h:hm(r),n})};
 setInterval(()=>document.querySelectorAll('[data-r]').forEach(e=>{e.textContent=rdyTxt(+e.dataset.r)}),1e4);
 const two=n=>String(n).padStart(2,'0');
 const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
@@ -223,24 +232,26 @@ function beep(){try{navigator.vibrate&&navigator.vibrate([200,100,200]);if(!audi
 /* browsers allow sound only after the first touch */
 addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume()}catch(e){}});
 
-const linesHTML=ls=>{const{sum,no}=total(ls);return ls.map(l=>{const s=cost1(l,l.kg);return`<div class="fish${isX(l.f)?' x':''}"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${unit(l.f)}${s===null?'':`<small>${fm(s)}</small>`}</span></div>`}).join('')+
-  (no.length<ls.length?`<div class="sum"><span>${t('total')}</span><b>${fm(sum)}</b></div>${no.length?`<p class="nopr">${esc(t('nopr',{f:no.join(', ')}))}</p>`:''}`:'')};
+const linesHTML=ls=>{const{sum,no}=total(ls),pr=no.length<ls.length;return ls.map(l=>{const s=cost1(l,l.kg);return`<div class="fish${isX(l.f)?' x':''}"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${unit(l.f)}</span>${pr?`<small>${s===null?'—':fm(s)}</small>`:''}</div>`}).join('')+
+  (pr?`<div class="sum"><span>${t('total')}</span><b>${fm(sum)}</b></div>${no.length?`<p class="nopr">${esc(t('nopr',{f:no.join(', ')}))}</p>`:''}`:'')};
 const updHTML=()=>waiting?`<div class="upd"><span>${t('upd')}</span><button class="btn pri" data-a="upd">${t('updb')}</button></div>`:'';
 const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 const instHTML=()=>standalone?'':installEv?`<button class="btn full mt" data-a="inst">${t('inst')}</button>`:/iPhone|iPad/.test(navigator.userAgent)?`<p class="ver">${t('ios')}</p>`:'';
 const langsHTML=()=>`<div class="langs">${LANGS.map(([c,n])=>`<button class="${S.lang===c?'on':''}" data-a="lang" data-v="${c}">${n}</button>`).join('')}</div>`;
 const langBtn=()=>`<button class="lb" data-a="langs" aria-label="${t('lang')}">${LANGS[li()][2]}</button>`;
 const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><div>${langsHTML()}<button class="btn full" data-a="langs">${t('close')}</button></div></div>`
-  :ask&&ask.mins?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div><button class="btn full" data-a="no">${t('close')}</button></div></div>`
+  :ask&&ask.mins?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div>
+    <label for="at">${t('by_time')}</label><div class="step"><button class="btn ic" data-a="atstep" data-v="-10" aria-label="${t('less')}">−</button><div class="field"><input id="at" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="18:30" value="${esc(ask.at)}"></div><button class="btn ic" data-a="atstep" data-v="10" aria-label="${t('more')}">+</button></div>
+    <div class="acts"><button class="btn" data-a="no">${t('close')}</button><button class="btn pri" data-a="atok">${t('save')}</button></div></div></div>`
   :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
 /* Order form: fish, weight, phone, name */
-const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f),lf=leftTxt(f),s=stk(f.id);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}" ${!S.tok&&!on&&s&&s.n<=0?'disabled':''}>${esc(fname(f))}${pr?`<small>${pr}</small>`:''}${lf?`<small class="${s.s?'lowt':''}">${lf}</small>`:''}</button>`}).join('');
+const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f),lf=leftTxt(f),s=stk(f.id);return`<button class="${on?'on':''}" ${col(f.id)} aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}" ${!S.tok&&!on&&s&&s.n<=0?'disabled':''}>${esc(fname(f))}${pr?`<small>${pr}</small>`:''}${lf?`<small class="${s.s?'lowt':''}">${lf}</small>`:''}</button>`}).join('');
 const qty=l=>{const n=toKg(l.kg);return isX(l.f)&&n%1?0:n};
 const lineSum=l=>{const s=cost1(l,qty(l));return s===null?'':fm(s)};
 const btnSum=()=>{const r=total(D.lines.map(l=>({...l,kg:qty(l)})));return r.sum&&!r.no.length?' · '+fm(r.sum):''};
 const reSum=()=>{document.querySelectorAll('[data-s]').forEach(e=>{e.textContent=lineSum(D.lines[e.dataset.s])});const b=$('[data-sum]');if(b)b.textContent=btnSum()};
-const wlines=x=>D.lines.map((l,i)=>{if(isX(l.f)!==x)return'';const d=x?1:.5,n=t(x?'cnt':'weight');return`<div class="wline"><div class="wtop"><b>${esc(fname(fish(l.f)))}</b><span data-s="${i}">${lineSum(l)}</span></div><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-${d}" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="${x?'numeric':'decimal'}" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${n}"><span>${unit(l.f)}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="${d}" aria-label="${t('more')}">+</button></div></div>`}).join('');
+const wlines=x=>D.lines.map((l,i)=>{if(isX(l.f)!==x)return'';const d=x?1:.5,n=t(x?'cnt':'weight');return`<div class="wline" ${col(l.f)}><div class="wtop"><b>${esc(fname(fish(l.f)))}</b><span data-s="${i}">${lineSum(l)}</span></div><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-${d}" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="${x?'numeric':'decimal'}" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${n}"><span>${unit(l.f)}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="${d}" aria-label="${t('more')}">+</button></div></div>`}).join('');
 const hasFish=()=>D.lines.some(l=>!isX(l.f));
 const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(false)}</div>
   ${hasFish()?`<h2>${t('weight')}</h2>`:''}${wlines(false)}
@@ -265,7 +276,7 @@ function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,
 const A={
  pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);if(A.picked)A.picked();render()},
  step:(v,e)=>{const l=D.lines[v],x=isX(l.f),n=toKg(l.kg)+ +e.dataset.d;l.kg=fkg(Math.min(999,Math.max(x?1:.5,x?Math.round(n):n)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg;reSum()},
- mins:v=>{const f=ask.f;ask=null;f(+v)},
+ mins:v=>{const f=ask.f;ask=null;f(Date.now()+v*6e4)},
  langs:()=>{langOpen=!langOpen;render()},
  no:()=>{ask=null;render()},yes:()=>{const f=ask.f;ask=null;f()},
  upd:()=>{reloading=true;waiting.postMessage('update')},
@@ -278,6 +289,13 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset.i;if(!k||!D
 document.addEventListener('focusin',e=>{if(e.target.dataset.i==='kg')e.target.select()});
 document.addEventListener('focusout',e=>{if(e.target.dataset.i==='phone'&&D&&$('#phe'))phMark()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i)e.target.blur()});
+
+/* Push */
+const VAPID='BPHCS-_t_UdPbQsvKcINcgyjB94CyKqJ4TJQx-79Y2UQrYL8VLAilYt_XfMojePTX8xiQ-XRMDvYNJpumLbKiv8';
+const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+async function getSub(){const r=await navigator.serviceWorker.ready;
+  if(r.scope!==new URL('./',location.href).href)throw Error('scope'); // the other app's worker, ours is still installing
+  return await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))})}
 
 /* calm() tells whether the screen may be redrawn without disturbing the person typing */
 function startPwa(calm){

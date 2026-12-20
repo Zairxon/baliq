@@ -48,15 +48,11 @@ async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
   finally{busy=false;if(again)sync()}}
 
 /* Push: the server rings this phone when a customer orders, even when the app is closed. */
-const VAPID='BPHCS-_t_UdPbQsvKcINcgyjB94CyKqJ4TJQx-79Y2UQrYL8VLAilYt_XfMojePTX8xiQ-XRMDvYNJpumLbKiv8';
-const canPush='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 let pushSub=null;
 const pushState=()=>!canPush?'old':Notification.permission==='denied'?'no':pushSub?'ok':'ask';
 async function pushOn(byHand){if(!canPush||!S.tok)return;
   try{if(Notification.permission==='default'){if(!byHand)return;await Notification.requestPermission()}
-    if(Notification.permission==='granted'){const r=await navigator.serviceWorker.ready;
-      const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
-      const k=s.toJSON(),a=await rpc('baliq_push_on',{p_token:S.tok,p_endpoint:k.endpoint,p_p256dh:k.keys.p256dh,p_auth:k.keys.auth,p_lang:S.lang});
+    if(Notification.permission==='granted'){const s=await getSub(),k=s.toJSON(),a=await rpc('baliq_push_on',{p_token:S.tok,p_endpoint:k.endpoint,p_p256dh:k.keys.p256dh,p_auth:k.keys.auth,p_lang:S.lang});
       if(a.err)throw Error(a.err);pushSub=s;if(byHand)toast(t('sig_ok'))}}
   catch(e){pushSub=null;if(byHand)toast(t('sig_err'),1)}
   if(byHand||calm())render()}
@@ -79,7 +75,7 @@ setInterval(()=>{const n=Date.now();if(!S.tok)return;
   if(n-lastBeep>10000&&S.orders.some(o=>o.st==='new')){lastBeep=n;beep()}},1000);
 
 function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new';
-  return`<article class="order${nw?' new':''}"><div class="top"><b>№ ${num(o)}</b><span>${old&&o.st!=='done'?dm(o.at)+' · ':''}${hm(o.at)}</span></div>${o.src==='app'?`<span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}
+  return`<article class="order ${o.st}"><div class="top"><b>№ ${num(o)}${o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}</b><span>${old&&o.st!=='done'?dm(o.at)+' · ':''}${hm(o.at)}</span></div>
   ${linesHTML(o.lines)}
   ${o.phone||o.name?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}</div>`:''}
   ${o.st==='open'?`<button class="btn full rdy" data-a="rdy" data-v="${o.id}">${o.rdy?`<span data-r="${o.rdy}">${rdyTxt(o.rdy)}</span>`:t('set_rdy')}</button>`:''}
@@ -113,13 +109,13 @@ function listHTML(){
   return ks.slice(0,days).map(k=>`<h2 class="day">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</h2><p class="total">${t('total')}: ${sums(g[k])}</p>`+g[k].sort((a,b)=>b.done-a.done).map(orderHTML).join('')).join('')+(ks.length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}
 const mvTxt=m=>{const f=fish(m.f)||{};return(m.q>0?'+':'−')+sq(f,Math.abs(m.q))};
 function stockHTML(){const ms=S.moves.filter(m=>m.st==='ok').sort((a,b)=>b.at-a.at),g={};for(const m of ms)(g[dkey(m.at)]??=[]).push(m);
-  return`${lowHTML()}${[false,true].map(x=>{const fs=S.fish.filter(f=>!f.off&&!!f.x===x);return`<h2 class="day">${t(x?'extra':'fish_b')}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<button class="rrow go" data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button>`}).join('')}</section>`:''}<button class="btn full mt" data-a="newi" data-v="${x?1:''}">${t(x?'nx':'nf')}</button>`}).join('')}
-  <h2 class="day">${t('hist')}</h2>${!ms.length?`<p class="empty">${t('hist_0')}</p>`:Object.keys(g).slice(0,days).map(k=>`<p class="total">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</p><section class="rep mb">${g[k].map(m=>{const f=fish(m.f)||{};return`<div class="rrow"><span>${esc(fname(fish(m.f)))}<small>${t('m_'+m.k)} · ${hm(m.at)}${m.k==='in'?` · ${fm(m.pr)} / ${su(f)}`:''}</small></span><b>${mvTxt(m)}${m.k==='in'?`<small>${fm(m.q*m.pr)}</small>`:''}</b><button class="btn ic del" data-a="mdel" data-v="${m.id}" aria-label="${t('del')}">${svg('del')}</button></div>`}).join('')}</section>`).join('')+(Object.keys(g).length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}`}
+  return`${lowHTML()}${[false,true].map(x=>{const fs=S.fish.filter(f=>!f.off&&!!f.x===x);return`<h2 class="day">${t(x?'extra':'fish_b')}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<button class="rrow go" ${col(f.id)} data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button>`}).join('')}</section>`:''}<button class="btn full mt" data-a="newi" data-v="${x?1:''}">${t(x?'nx':'nf')}</button>`}).join('')}
+  <h2 class="day">${t('hist')}</h2>${!ms.length?`<p class="empty">${t('hist_0')}</p>`:Object.keys(g).slice(0,days).map(k=>`<p class="total">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</p><section class="rep mb">${g[k].map(m=>{const f=fish(m.f)||{};return`<div class="rrow go" ${col(m.f)}><span>${esc(fname(fish(m.f)))}<small>${t('m_'+m.k)} · ${hm(m.at)}${m.k==='in'?` · ${fm(m.pr)} / ${su(f)}`:''}</small></span><b>${mvTxt(m)}${m.k==='in'?`<small>${fm(m.q*m.pr)}</small>`:''}</b><button class="btn ic del" data-a="mdel" data-v="${m.id}" aria-label="${t('del')}">${svg('del')}</button></div>`}).join('')}</section>`).join('')+(Object.keys(g).length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}`}
 /* M: the delivery or recount being written */
 let M=null;
 const num3=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return/^(\d+\.?\d*|\.\d+)$/.test(s)&&+s<100000?Math.round(+s*1000)/1000:null};
 const mSum=()=>{const q=num3(M.q),p=M.pr.replace(/\D/g,'');return M.k==='in'&&q&&p?' · '+fm(q*p):''};
-const mvHTML=()=>{const f=fish(M.f),its=S.fish.filter(x=>!x.off&&(M.k==='in'||stk(x.id)));return`<div class="sheet">${sheetHead(t('m_'+M.k))}<div class="body"><div class="in">${its.length?[false,true].map(e=>{const g=its.filter(x=>!!x.x===e);return!g.length?'':`<h2>${t(e?'extra':'fish_b')}</h2><div class="kinds">${g.map(x=>`<button class="${x.id===M.f?'on':''}" aria-pressed="${x.id===M.f}" data-a="mf" data-v="${esc(x.id)}">${esc(fname(x))}${stk(x.id)?`<small>${t('left',{n:sq(x,stk(x.id).l)})}</small>`:''}</button>`).join('')}</div>`}).join(''):`<p class="total">${t('hist_0')}</p>`}
+const mvHTML=()=>{const f=fish(M.f),its=S.fish.filter(x=>!x.off&&(M.k==='in'||stk(x.id)));return`<div class="sheet">${sheetHead(t('m_'+M.k))}<div class="body"><div class="in">${its.length?[false,true].map(e=>{const g=its.filter(x=>!!x.x===e);return!g.length?'':`<h2>${t(e?'extra':'fish_b')}</h2><div class="kinds">${g.map(x=>`<button class="${x.id===M.f?'on':''}" ${col(x.id)} aria-pressed="${x.id===M.f}" data-a="mf" data-v="${esc(x.id)}">${esc(fname(x))}${stk(x.id)?`<small>${t('left',{n:sq(x,stk(x.id).l)})}</small>`:''}</button>`).join('')}</div>`}).join(''):`<p class="total">${t('hist_0')}</p>`}
   ${f?`<label for="mq">${t('q_'+M.k)}</label><div class="field"><input id="mq" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(M.q)}"><span>${su(f)}</span></div>${M.k==='in'?`<label for="mp">${t('buy',{u:su(f)})}</label><div class="field"><input id="mp" inputmode="numeric" autocomplete="off" value="${esc(M.pr)}"><span>${t('sum')}</span></div>`:`<p class="total mt">${t('adj_h',{n:sq(f,stk(f.id).l)})}</p>`}`:''}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="msave">${t('save')}<span id="ms">${mSum()}</span></button></div></div></div>`};
 function saveMove(){const f=fish(M.f);if(!f)return toast(t('e_item'),1);
@@ -195,7 +191,15 @@ async function login(){const p=$('#pw').value;if(!p||logging)return;logging=true
 function move(id,fn,msg){const o=order(id);if(!o){toast(t('e_gone'),1);return render()}
   const n=num(o);if(commit(()=>fn(order(id)),id))toast(t(msg,{n}));render()}
 /* Minutes until ready; for a customer's order this is also what accepts it. */
-function askReady(id,msg){ask={m:t('q_rdy'),mins:1,f:n=>move(id,o=>{o.st='open';o.rdy=Date.now()+n*6e4},msg)};render()}
+function askReady(id,msg){const r=(order(id)||{}).rdy,n=Date.now();
+  ask={m:t('q_rdy'),mins:1,at:hm(r>n?r:Math.ceil((n+72e5)/6e5)*6e5),f:at=>move(id,o=>{o.st='open';o.rdy=at},msg)};render()}
+const toMin=s=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s);return m&&m[1]<24&&m[2]<60?m[1]*60+ +m[2]:null};
+/* A time of today; just after midnight it is the next day. */
+function atTime(s){const m=toMin(s),d=new Date();if(m===null)return null;d.setHours(0,m,0,0);
+  if(d.getTime()<Date.now()-432e5)d.setDate(d.getDate()+1);return d.getTime()}
+document.addEventListener('input',e=>{if(e.target.id!=='at')return;const d=e.target.value.replace(/\D/g,'').slice(0,4);
+  e.target.value=ask.at=d.length>2?d.slice(0,2)+':'+d.slice(2):d});
+document.addEventListener('focusin',e=>{if(e.target.id==='at')e.target.select()});
 Object.assign(A,{
  login,tab:v=>{tab=v;scrollTo(0,0);render()},per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
  mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:saveMove,
@@ -203,6 +207,8 @@ Object.assign(A,{
  addf:addFish,item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
  accept:v=>askReady(v,'s_acc'),rdy:v=>askReady(v,'s_rdy'),
+ atstep:v=>{const m=toMin(ask.at)??toMin(hm(Date.now())),x=(Math.round((m+ +v)/10)*10+1440)%1440;$('#at').value=ask.at=two(Math.floor(x/60))+':'+two(x%60)},
+ atok:()=>{const at=atTime(ask.at);if(!at||at<=Date.now()){$('#at').focus();return toast(t(at?'e_past':'e_time'),1)}const f=ask.f;ask=null;f(at)},
  give:v=>move(v,o=>{o.st='done';o.done=Date.now();for(const l of o.lines)for(const k of['p','c','v'])if(price(l,k)!==null)l[k]=price(l,k)},'s_give'),
  back:v=>move(v,o=>{o.st='open';o.rdy=null;delete o.done},'s_back'),
  del:v=>{const o=order(v);ask={m:t(o.src==='app'?'q_dela':'q_del',{n:num(o)}),b:t('del'),f:()=>move(v,x=>{x.st='del'},'s_del')};render()},
