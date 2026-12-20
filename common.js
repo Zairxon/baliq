@@ -78,6 +78,35 @@ fish_b:['Балиқ','Baliq','Рыба','Fish'],
 q_rdy:['Буюртма қачон тайёр бўлади?','Buyurtma qachon tayyor bo‘ladi?','Когда будет готов заказ?','When will the order be ready?'],
 hrs:['Соат','Soat','Часы','Hours'],
 mnts:['Дақиқа','Daqiqa','Минуты','Minutes'],
+when_:['Қачон керак','Qachon kerak','Когда нужно','When needed'],
+asap:['Ҳозир','Hozir','Сейчас','Now'],
+at_time:['Вақтни танлаш','Vaqtni tanlash','Ко времени','Set a time'],
+by_h:['{h} га','{h} ga','К {h}','For {h}'],
+q_want:['Буюртма соат нечага керак?','Buyurtma soat nechaga kerak?','К какому времени нужен заказ?','What time do you need the order?'],
+early:['Бугун, энг эртаси {h}','Bugun, eng ertasi {h}','Сегодня, самое раннее {h}','Today, {h} at the earliest'],
+e_early:['Бунга улгурмаймиз. Энг эртаси {h}','Bunga ulgurmaymiz. Eng ertasi {h}','К этому времени не успеем. Самое раннее {h}','We cannot make it by then. The earliest is {h}'],
+e_late:['Бугунга энди улгурмаймиз','Bugunga endi ulgurmaymiz','Сегодня уже не успеем','It is too late for today'],
+q_start:['Тайёрлашни қачон бошлаймиз?','Tayyorlashni qachon boshlaymiz?','Когда начать готовить?','When to start cooking?'],
+start_h:['Буюртма {h} га. Ҳисоб бўйича {k} кг балиқ учун {n} керак','Buyurtma {h} ga. Hisob bo‘yicha {k} kg baliq uchun {n} kerak','Заказ к {h}. По расчёту на {k} кг рыбы нужно {n}','Order for {h}. By the settings {k} kg of fish take {n}'],
+e_start:['{h} дан олдин бошлаш керак','{h} dan oldin boshlash kerak','Начать нужно раньше {h}','It has to start before {h}'],
+start_in:['{h} да бошлаш, {n} қолди','{h} da boshlash, {n} qoldi','Начать в {h}, через {n}','Start at {h}, in {n}'],
+due:['Тайёрлаш вақти келди','Tayyorlash vaqti keldi','Пора готовить','Time to cook'],
+s_due:['Тайёрлаш вақти келди: {n}-буюртма, {h} га','Tayyorlash vaqti keldi: {n}-buyurtma, {h} ga','Пора готовить: заказ № {n}, к {h}','Time to cook: order No. {n}, for {h}'],
+go:['Тайёрлашни бошлаш','Tayyorlashni boshlash','Начать готовить','Start cooking'],
+s_go:['{n}-буюртма тайёрланмоқда','{n}-buyurtma tayyorlanmoqda','Заказ № {n} готовится','Order No. {n} is being cooked'],
+q_go:['Режа бўйича {h} да бошланади. Ҳозир бошлаймизми?','Reja bo‘yicha {h} da boshlanadi. Hozir boshlaymizmi?','По плану начать в {h}. Начать сейчас?','The planned start is {h}. Start now?'],
+yes_:['Ҳа','Ha','Да','Yes'],
+set_go:['Бошлаш вақтини ўзгартириш','Boshlash vaqtini o‘zgartirish','Изменить время начала','Change the start time'],
+s_plan:['№ {n} буюртмани бошлаш вақти белгиланди','№ {n} buyurtmani boshlash vaqti belgilandi','Время начала заказа № {n} указано','Start time of order No. {n} is set'],
+now_h:['Ҳозир тайёрланади','Hozir tayyorlanadi','Готовить сейчас','To cook now'],
+later_h:['Кейинроққа','Keyinroqqa','На потом','For later'],
+hr:['соат','soat','ч','h'],
+pot_t:['Қозонлар ва тайёрлаш вақти','Qozonlar va tayyorlash vaqti','Казаны и время готовки','Pots and cooking time'],
+pot_n:['Қозонлар сони','Qozonlar soni','Сколько казанов','Number of pots'],
+pot_kg:['Битта қозонга сиғади','Bitta qozonga sig‘adi','Входит в один казан','Fits in one pot'],
+pot_min:['Бир солгани пишади','Bir solgani pishadi','Жарится один казан','One pot fries for'],
+pot_prep:['Тозалаш, тайёргарлик','Tozalash, tayyorgarlik','Чистка и подготовка','Cleaning, preparation'],
+pot_d:['Вақти айтилган буюртмани қачон бошлаш шу рақамлардан ҳисобланади.','Vaqti aytilgan buyurtmani qachon boshlash shu raqamlardan hisoblanadi.','По этим числам считается, когда начинать заказ ко времени.','These numbers decide when an order for a set time is started.'],
 by_time:['Ёки аниқ вақтни кўрсатинг','Yoki aniq vaqtni ko‘rsating','Или укажите точное время','Or set an exact time'],
 e_past:['Бу вақт ўтиб кетган','Bu vaqt o‘tib ketgan','Это время уже прошло','This time has already passed'],
 mins:['дақ','daq','мин','min'],
@@ -243,6 +272,11 @@ const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/
 const rdyTxt=r=>{const n=Math.round((r-Date.now())/6e4);return t(n>0&&n<=90?'rdy_in':'rdy_at',{h:hm(r),n})};
 const rdyShort=r=>{const n=Math.round((r-Date.now())/6e4);return hm(r)+(n>0&&n<=90?` · ${n} ${t('mins')}`:'')};
 setInterval(()=>document.querySelectorAll('[data-r]').forEach(e=>{e.textContent=(e.dataset.short?rdyShort:rdyTxt)(+e.dataset.r)}),1e4);
+/* Cooking time: all pots fry together, what does not fit waits for the next load. */
+const pot=()=>S.pot||{n:2,kg:2.5,min:20,prep:15};
+const fishKg=ls=>ls.reduce((s,l)=>s+(isX(l.f)?0:l.kg),0);
+const potMin=kg=>{const p=pot();return Math.round(p.prep+Math.ceil(kg/(p.n*p.kg)-1e-9)*p.min)};
+const dur=n=>{n=Math.max(1,Math.round(n));const h=Math.floor(n/60),m=n%60;return[h?h+' '+t('hr'):'',m?m+' '+t('mins'):''].filter(Boolean).join(' ')};
 const two=n=>String(n).padStart(2,'0');
 const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 const hm=ms=>{const d=new Date(ms);return two(d.getHours())+':'+two(d.getMinutes())};
@@ -317,10 +351,10 @@ const langsHTML=()=>`<div class="langs">${LANGS.map(([c,n])=>`<button class="${S
 const langBtn=()=>`<button class="lb" data-a="langs" aria-label="${t('lang')}">${LANGS[li()][2]}</button>`;
 const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><div>${langsHTML()}<button class="btn full" data-a="langs">${t('close')}</button></div></div>`
   :ask&&ask.map?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${t('q_map')}</p><div class="two mb"><a class="btn pri" target="_blank" rel="noopener" href="https://yandex.uz/maps/?rtext=~${ask.map.lat},${ask.map.lng}&rtt=auto">Yandex</a><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ask.map.lat},${ask.map.lng}">Google</a></div><button class="btn full" data-a="no">${t('close')}</button></div></div>`
-  :ask&&ask.mins?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div>
-    <h2>${t('by_time')}</h2><div class="step"><button class="btn ic" data-a="atstep" data-v="-10" aria-label="${t('less')}">−</button><div class="whls">${[[24,'hrs'],[60,'mnts']].map(([n,k])=>`<div class="whl" tabindex="0" role="spinbutton" aria-label="${t(k)}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n},(_,i)=>`<i data-a="whl" data-v="${i}">${two(i)}</i>`).join('')}</div>`).join('<b>:</b>')}</div><button class="btn ic" data-a="atstep" data-v="10" aria-label="${t('more')}">+</button></div>
+  :ask&&ask.at?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p>${ask.sub?`<p class="total">${ask.sub}</p>`:''}${ask.mins?`<div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div>
+    <h2>${t('by_time')}</h2>`:''}<div class="step"><button class="btn ic" data-a="atstep" data-v="-10" aria-label="${t('less')}">−</button><div class="whls">${[[24,'hrs'],[60,'mnts']].map(([n,k])=>`<div class="whl" tabindex="0" role="spinbutton" aria-label="${t(k)}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n},(_,i)=>`<i data-a="whl" data-v="${i}">${two(i)}</i>`).join('')}</div>`).join('<b>:</b>')}</div><button class="btn ic" data-a="atstep" data-v="10" aria-label="${t('more')}">+</button></div>
     <div class="acts"><button class="btn" data-a="no">${t('close')}</button><button class="btn pri" data-a="atok">${t('save')}</button></div></div></div>`
-  :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
+  :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn ${ask.ok?'pri':'bad'}" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
 /* Order form: fish, weight, phone, name */
 const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f),lf=leftTxt(f),s=stk(f.id);return`<button class="${on?'on':''}" ${col(f.id)} aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}" ${!S.tok&&!on&&s&&s.n<=0?'disabled':''}>${esc(fname(f))}${pr?`<small>${pr}</small>`:''}${lf?`<small class="${s.s?'lowt':''}">${lf}</small>`:''}</button>`}).join('');
@@ -334,10 +368,27 @@ const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(
   ${hasFish()?`<h2>${t('weight')}</h2>`:''}${wlines(false)}
   ${(hasFish()||!xLater)&&kinds(true)?`<h2>${t('extra')}</h2><div class="kinds">${kinds(true)}</div>${wlines(true)}`:''}
   <section class="card mt2"><label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
-  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>${dlvHTML()}`;
+  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>${dlvHTML()}${whenHTML()}`;
 const dlvHTML=()=>`<section class="card mt2" style="--c:${HUE[4]}"><h2>${t('how')}</h2><div class="per two">${['self_','dlv'].map(k=>`<button class="${(k==='dlv')===!!D.dlv?'on':''}" aria-pressed="${(k==='dlv')===!!D.dlv}" data-a="dlv" data-v="${k==='dlv'?1:''}">${t(k)}</button>`).join('')}</div>
   ${D.dlv?`${S.tok?`<label for="ad">${t('addr_d')}</label><div class="field"><input id="ad" data-i="addr" autocomplete="off" maxlength="300" placeholder="${t('addr_p')}" value="${esc(D.dlv.a)}"></div>`:''}
   ${typeof D.dlv.lat==='number'?`<div class="mark"><button class="btn full geo" data-a="pick_at">${svg('pin')}${t('geo_ok')}</button><button class="btn ic" data-a="geodel" aria-label="${t('geo_del')}">${svg('x')}</button></div>`:`<button class="btn full mt geo" data-a="pick_at">${svg('pin')}${t('pick')}</button>${S.tok?'':`<button class="btn full mt geo" data-a="geo" ${geoBusy?'disabled':''}>${svg('me')}${t(geoBusy?'geo_w':'here')}</button>`}`}${S.tok?'':`<p class="total">${t('dlv_h')}</p>`}`:''}</section>`;
+/* D.want: the time (today) the customer needs the order at, or null for as soon as possible */
+const early=()=>Math.ceil((Date.now()+potMin(fishKg(D.lines.map(l=>({f:l.f,kg:qty(l)}))))*6e4)/3e5)*3e5;
+const isToday=ms=>dkey(ms)===dkey(Date.now());
+const whenHTML=()=>`<section class="card mt2" style="--c:${HUE[2]}"><h2>${t('when_')}</h2><div class="per two"><button class="${D.want?'':'on'}" aria-pressed="${!D.want}" data-a="want" data-v="">${t('asap')}</button><button class="${D.want?'on':''}" aria-pressed="${!!D.want}" data-a="want" data-v="1">${D.want?svg('clock')+t('by_h',{h:hm(D.want)}):t('at_time')}</button></div></section>`;
+function askWant(){const e=early(),n=Date.now();if(!isToday(e))return toast(t('e_late'),1);
+  const at=D.want>n?D.want:Math.max(e,Math.ceil((n+72e5)/18e5)*18e5);
+  ask={m:t('q_want'),sub:t('early',{h:hm(e)}),at:hm(isToday(at)?at:e),chk:x=>S.tok?(x<=Date.now()||!isToday(x)?t('e_past'):''):x<early()||!isToday(x)?t('e_early',{h:hm(early())}):'',f:x=>{D.want=x;render()}};render()}
+/* Time wheels: ask.at holds the time, the wheels show it and change it while scrolling. */
+const wheels=()=>{if(!ask||!ask.at)return;const v=ask.at.split(':');document.querySelectorAll('.whl').forEach((w,i)=>{w.scrollTop=v[i]*w.firstChild.offsetHeight;whlOn(w,+v[i])})};
+const whlOn=(w,n)=>{const o=w.querySelector('.on');if(o)o.className='';w.children[n].className='on';w.setAttribute('aria-valuenow',n)};
+document.addEventListener('scroll',e=>{const w=e.target;if(!ask||!ask.at||!w.classList||!w.classList.contains('whl'))return;
+  const n=Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollTop/w.firstChild.offsetHeight)));whlOn(w,n);
+  ask.at=[...document.querySelectorAll('.whl')].map(x=>two(+x.getAttribute('aria-valuenow'))).join(':')},true);
+const toMin=s=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s);return m&&m[1]<24&&m[2]<60?m[1]*60+ +m[2]:null};
+/* A time of today; just after midnight it is the next day. */
+function atTime(s){const m=toMin(s),d=new Date();if(m===null)return null;d.setHours(0,m,0,0);
+  if(d.getTime()<Date.now()-432e5)d.setDate(d.getDate()+1);return d.getTime()}
 const phBad=()=>!!D.phone&&D.phone.length!==9;
 function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf').classList.toggle('err',b)}
 /* Returns the checked order, or null after showing what is wrong. */
@@ -347,7 +398,8 @@ function checkForm(needPhone){
   if(needPhone)for(const[i,l]of D.lines.entries()){const s=stk(l.f);if(s&&qty(l)>s.n){toast(s.n<=0?fname(fish(l.f))+': '+t('out').toLowerCase():t('e_left',{f:fname(fish(l.f)),n:fkg(s.n)+' '+unit(l.f)}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}}
   if(phBad()||needPhone&&!D.phone){phMark(true);$('#ph').focus();toast(t('e_ph'),1);return null}
   const dlv=toPlace(D.dlv);if(needPhone&&dlv&&!dlv.a&&!hasMap(dlv)){$('[data-a=pick_at]').scrollIntoView({block:'center'});toast(t('e_addr'),1);return null}
-  return{dlv,lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')}),...(price(l,'v')===null?{}:{v:price(l,'v')})})),phone:full(D.phone),name:cap(D.name.trim())}}
+  if(needPhone&&D.want&&D.want<early()-6e5){toast(t(isToday(early())?'e_early':'e_late',{h:hm(early())}),1);return null}
+  return{dlv,want:D.want||null,lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')}),...(price(l,'v')===null?{}:{v:price(l,'v')})})),phone:full(D.phone),name:cap(D.name.trim())}}
 
 /* Keep "99 999 99 99" while typing or pasting; returns the digits. */
 function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,d=el.value.replace(/\D/g,''),p=0;
@@ -355,6 +407,10 @@ function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,
   d=d.slice(0,12);el.value=fph(d);while(n>0&&p<el.value.length)if(/\d/.test(el.value[p++]))n--;el.setSelectionRange(p,p);return d}
 
 const A={
+ want:v=>{if(v)return askWant();D.want=null;render()},
+ atstep:v=>{const m=toMin(ask.at),x=(Math.round((m+ +v)/10)*10+1440)%1440;ask.at=two(Math.floor(x/60))+':'+two(x%60);wheels()},
+ whl:(v,e)=>{const w=e.parentNode;w.scrollTop=v*e.offsetHeight},
+ atok:()=>{const at=atTime(ask.at),bad=ask.chk?ask.chk(at):at<=Date.now()?t('e_past'):'';if(bad)return toast(bad,1);const f=ask.f;ask=null;f(at)},
  pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);if(A.picked)A.picked();render()},
  step:(v,e)=>{const l=D.lines[v],x=isX(l.f),n=toKg(l.kg)+ +e.dataset.d;l.kg=fkg(Math.min(999,Math.max(x?1:.5,x?Math.round(n):n)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg;reSum()},
  dlv:v=>{D.dlv=v?D.dlv||{a:''}:null;render()},geodel:()=>{delete D.dlv.lat;delete D.dlv.lng;render()},

@@ -205,3 +205,11 @@ main .body>.card.mt2{margin-top:18px}
 .whl{position:relative;width:64px;height:108px;padding:36px 0;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-mask:linear-gradient(#0005,#000 34%,#000 66%,#0005);mask:linear-gradient(#0005,#000 34%,#000 66%,#0005)}
 .whl::-webkit-scrollbar{display:none}.whl:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:9px}
 .whl i{display:grid;place-items:center;height:36px;font-style:normal;font-size:14px;font-weight:600;color:var(--mut);scroll-snap-align:center;font-variant-numeric:tabular-nums}.whl .on{font-size:16px;font-weight:700;color:var(--fg)}
+/* Orders for a set time */
+.plan{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:4px 0 6px;padding:6px 10px;border-radius:9px;background:#eaf3f5}
+.plan b{font-size:16px}.plan span{font-size:13px;color:var(--mut);font-weight:600}
+.order.later{background:#f4f8f9;box-shadow:none}.order.due{box-shadow:0 0 0 2px #d9822b,var(--sh)}.order.due .plan{background:#fdeedb}.order.due .plan span{color:#8a4a0c}
+.dlg p.total{font-size:14px;font-weight:500;margin-top:-6px}
+.per button svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.btn.lat{background:#dcebee}
+.acts.wr{flex-wrap:wrap}.acts.wr .full{flex:1 0 100%}.acts.wr .rdy{flex:1;justify-content:center}

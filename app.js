@@ -23,7 +23,7 @@ const calm=()=>!sheet&&!ask&&!langOpen&&S.tok;
 
 async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
   const ids=Object.keys(S.dirty).slice(0,200),sent=ids.map(i=>S.dirty[i]),cfg=S.cfgDirty,tok=S.tok,was=online,mids=Object.keys(S.mdirty).slice(0,200),msent=mids.map(i=>S.mdirty[i]);
-  try{const r=await rpc('baliq_sync',{p_token:tok,p_orders:ids.map(i=>S.orders.find(o=>o.id===i)).filter(Boolean),p_cfg:cfg?{fish:S.fish,tel:S.tel,...(S.loc===undefined?{}:{loc:S.loc})}:null,p_since:S.rev,p_moves:mids.map(i=>S.moves.find(m=>m.id===i)).filter(Boolean)});
+  try{const r=await rpc('baliq_sync',{p_token:tok,p_orders:ids.map(i=>S.orders.find(o=>o.id===i)).filter(Boolean),p_cfg:cfg?{fish:S.fish,tel:S.tel,...(S.loc===undefined?{}:{loc:S.loc}),...(S.pot?{pot:S.pot}:{})}:null,p_since:S.rev,p_moves:mids.map(i=>S.moves.find(m=>m.id===i)).filter(Boolean)});
     online=true;
     if(r.err==='auth'){S.tok=null;sheet=D=ask=null;store();render();return}
     if(r.err)throw Error(r.err);
@@ -31,7 +31,7 @@ async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
     mids.forEach((i,k)=>{if(S.mdirty[i]===msent[k])delete S.mdirty[i]});
     for(const m of r.moves)if(!S.mdirty[m.id]){const i=S.moves.findIndex(x=>x.id===m.id);if(m.st==='del'){if(i>=0)S.moves.splice(i,1)}else if(i>=0)S.moves[i]=m;else S.moves.push(m)}
     if(r.stock)S.stock=r.stock;
-    if(r.cfg&&!S.cfgDirty){S.fish=r.cfg.fish;S.tel=r.cfg.tel;S.loc=r.cfg.loc}
+    if(r.cfg&&!S.cfgDirty){S.fish=r.cfg.fish;S.tel=r.cfg.tel;S.loc=r.cfg.loc;S.pot=r.cfg.pot}
     let news=null,gone=null;const first=!S.rev;
     for(const o of r.orders){const i=S.orders.findIndex(x=>x.id===o.id),old=S.orders[i];
       if(S.dirty[o.id]){old.no=o.no;if(o.st!=='del')continue;delete S.dirty[o.id]}
@@ -58,7 +58,7 @@ async function pushOn(byHand){if(!canPush||!S.tok)return;
   if(byHand||calm())render()}
 async function pushTest(){try{const r=await rpc('baliq_push_test',{p_token:S.tok,p_endpoint:pushSub.endpoint});if(r.err)throw Error(r.err);toast(t('sig_sent'))}catch(e){toast(t('e_net'),1)}}
 /* Remove notifications of orders that are already accepted or cancelled. */
-const tidy=()=>{if(canPush)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(ns=>ns.forEach(n=>{if(n.tag==='low'?!lows().length:n.tag!=='test'&&!S.orders.some(o=>o.id===n.tag&&o.st==='new'))n.close()})).catch(()=>{})};
+const tidy=()=>{if(canPush)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(ns=>ns.forEach(n=>{if(n.tag==='low'?!lows().length:n.tag!=='test'&&!S.orders.some(o=>o.id===n.tag&&(o.st==='new'||isDue(o))))n.close()})).catch(()=>{})};
 if(canPush)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='sync')sync()});
 const pushCard=()=>pushState()==='ask'?`<div class="upd"><span>${t('sig_ask')}</span><button class="btn pri" data-a="push">${t('sig_on')}</button></div>`:pushState()==='no'?`<p class="note">${t('sig_no')}</p>`:'';
 
@@ -68,19 +68,31 @@ const su=f=>t(f.v?'ltr':f.x?'pcs':'kg'); // stock unit: sauce is kept in litres
 const sq=(f,n)=>fkg(n)+' '+su(f);
 const lowHTML=()=>lows().map(f=>`<p class="note">${esc(fname(f))}: ${stk(f.id).n<=0?t('out').toLowerCase():t('left',{n:sq(f,stk(f.id).l)}).toLowerCase()}</p>`).join('');
 
-/* New customer orders keep ringing until someone accepts them. */
+/* Orders for a set time: o.want is that time, o.start when to begin cooking, o.cook when it was begun. */
+const waits=o=>o.st==='open'&&!!o.want&&!o.cook;
+const isDue=o=>waits(o)&&(o.start||0)<=Date.now(),isLater=o=>waits(o)&&o.start>Date.now();
+const startTxt=s=>s<=Date.now()?t('due'):t('start_in',{h:hm(s),n:dur((s-Date.now())/6e4)});
+const startOf=o=>o.want-potMin(fishKg(o.lines))*6e4;
+const planHTML=o=>!o.want||o.st==='done'?'':`<div class="plan"><b>${t('by_h',{h:hm(o.want)})}</b>${o.cook?'':`<span data-l="${o.st==='new'?startOf(o):o.start}">${startTxt(o.st==='new'?startOf(o):o.start)}</span>`}</div>`;
+setInterval(()=>document.querySelectorAll('[data-l]').forEach(e=>{e.textContent=startTxt(+e.dataset.l)}),1e4);
+const dueKey=()=>S.orders.filter(isDue).map(o=>o.id).join();
+let dueShown='';const dueTold=new Set();
+
+/* New customer orders and orders to be started keep ringing until someone presses the button. */
 let lastBeep=0,lastSync=0;
 setInterval(()=>{const n=Date.now();if(!S.tok)return;
   if(n-lastSync>(document.hidden?15000:4000)){lastSync=n;sync()}
-  if(n-lastBeep>10000&&S.orders.some(o=>o.st==='new')){lastBeep=n;beep()}},1000);
+  for(const o of S.orders)if(isDue(o)&&!ask&&!dueTold.has(o.id+o.start)){dueTold.add(o.id+o.start);if(calm())tab='open';toast(t('s_due',{n:num(o),h:hm(o.want)}));lastBeep=0}
+  if(calm()&&dueKey()!==dueShown)render();
+  if(n-lastBeep>10000&&S.orders.some(o=>o.st==='new'||isDue(o)&&o.start>n-36e5&&!ask)){lastBeep=n;beep()}},1000);
 
 const whoHTML=o=>o.phone||o.name?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}</div>`:'';
 const btnIc=(a,o,l,k,c='')=>`<button class="btn ic ${c}" data-a="${a}" data-v="${o.id}" aria-label="${l}">${svg(k)}</button>`;
-function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new',dn=o.st==='done',del=btnIc('del',o,t('del'),'del','del');
-  return`<article class="order ${o.st}"><div class="top"><b>№ ${num(o)}${o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}${o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''}</b><span>${old&&!dn?dm(o.at)+' · ':''}${hm(o.at)}</span></div>
-  ${linesHTML(o.lines)}${o.dlv&&(o.dlv.a||hasMap(o.dlv))?placeBtn(o.dlv,t('addr')):''}
+function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new',dn=o.st==='done',wt=waits(o),del=btnIc('del',o,t('del'),'del','del');
+  return`<article class="order ${o.st}${isDue(o)?' due':isLater(o)?' later':''}"><div class="top"><b>№ ${num(o)}${o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}${o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''}</b><span>${old&&!dn?dm(o.at)+' · ':''}${hm(o.at)}</span></div>
+  ${planHTML(o)}${linesHTML(o.lines)}${o.dlv&&(o.dlv.a||hasMap(o.dlv))?placeBtn(o.dlv,t('addr')):''}
   ${dn?`<div class="foot">${whoHTML(o)}<div class="acts">${btnIc('back',o,t('back'),'back')}${del}</div></div>`:`${whoHTML(o)}
-  <div class="acts">${nw?'':`<button class="btn rdy" data-a="rdy" data-v="${o.id}" aria-label="${t('set_rdy')}">${svg('clock')}${o.rdy?`<span data-r="${o.rdy}" data-short="1">${rdyShort(o.rdy)}</span>`:''}</button>`}<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button>${btnIc('edit',o,t('edit',{n:num(o)}),'pen')}${del}</div>`}</article>`}
+  <div class="acts${wt?' wr':''}">${wt?`<button class="btn full ${isDue(o)?'pri':'lat'}" data-a="go" data-v="${o.id}">${t('go')}</button><button class="btn rdy" data-a="plan" data-v="${o.id}" aria-label="${t('set_go')}">${svg('clock')}<span>${hm(o.start)}</span></button>`:`${nw?'':`<button class="btn rdy" data-a="rdy" data-v="${o.id}" aria-label="${t('set_rdy')}">${svg('clock')}${o.rdy?`<span data-r="${o.rdy}" data-short="1">${rdyShort(o.rdy)}</span>`:''}</button>`}<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button>`}${btnIc('edit',o,t('edit',{n:num(o)}),'pen')}${del}</div>`}</article>`}
 function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.set(l.f,(m.get(l.f)||0)+l.kg);
   return[...m].map(([f,k])=>`${esc(fname(fish(f)))} <b>${fkg(k)} ${unit(f)}</b>`).join(', ')}
 /* Report: handed-over orders by the day they were handed over. */
@@ -108,7 +120,9 @@ function listHTML(){
   if(tab==='stock')return stockHTML();
   if(tab==='open'){const nw=S.orders.filter(o=>o.st==='new').sort((a,b)=>a.at-b.at),os=S.orders.filter(o=>o.st==='open').sort((a,b)=>a.at-b.at);
     if(!nw.length&&!os.length)return`<p class="empty">${t('none')}</p>`;
-    return nw.map(orderHTML).join('')+(os.length?`<p class="total">${t('total')}: ${sums(os)}</p>`+os.map(orderHTML).join(''):'')}
+    const lt=os.filter(isLater).sort((a,b)=>a.start-b.start),now=os.filter(o=>!isLater(o)).sort((a,b)=>isDue(b)-isDue(a)||a.at-b.at);
+    const part=(h,g)=>g.length?(lt.length?`<h2 class="day">${t(h)} · ${g.length}</h2>`:'')+`<p class="total">${t('total')}: ${sums(g)}</p>`+g.map(orderHTML).join(''):'';
+    return nw.map(orderHTML).join('')+part('now_h',now)+part('later_h',lt)}
   const g={};for(const o of S.orders)if(o.st==='done')(g[dkey(o.done)]??=[]).push(o);
   const ks=Object.keys(g).sort().reverse();if(!ks.length)return`<p class="empty">${t('none_d')}</p>`;
   return ks.slice(0,days).map(k=>`<h2 class="day">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</h2><p class="total">${t('total')}: ${sums(g[k])}</p>`+g[k].sort((a,b)=>b.done-a.done).map(orderHTML).join('')).join('')+(ks.length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}
@@ -150,12 +164,15 @@ const itemHTML=()=>{const f=I.id&&fish(I.id),x=f?!!f.x:I.x,k=x?'nx':'nf';return`
   <section class="card" style="--c:${HUE[2]}"><div class="two">${dec(f,'m',t('lim'),su(f))}${f.v?dec(f,'v',t('por'),t('ltr')):''}</div>${f.v?`<p class="total">${t('por_h')}</p>`:''}</section>`
   :`<section class="card"><label for="${k}">${t('iname')}</label><div class="field"><input id="${k}" maxlength="40" autocomplete="off" value="${esc(I.n||'')}"></div>${x?`<h2>${t('kept')}</h2><div class="per two">${[0,1].map(l=>`<button class="${!!I.l===!!l?'on':''}" aria-pressed="${!!I.l===!!l}" data-a="liq" data-v="${l||''}">${t(l?'in_l':'in_p')}</button>`).join('')}</div>`:''}</section>`}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="${f?'close':'addf'}" data-v="${k}">${t(f?'save':'addf')}</button></div></div></div>`};
+const potIn=(k,u)=>`<label>${t('pot_'+k)}<div class="field"><input data-p="${k}" inputmode="decimal" autocomplete="off" maxlength="5" value="${fkg(pot()[k])}"><span>${u}</span></div></label>`;
+const potEx=()=>[1,5,10].map(n=>`${n} ${t('kg')} — <b>${dur(potMin(n))}</b>`).join(', ');
 const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><div class="in">
   <section class="card" style="--c:${HUE[0]}"><h2>${t('lang')}</h2>${langsHTML()}</section>
   <section class="card" style="--c:${HUE[2]}"><h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}</section>
   <section class="card" style="--c:${HUE[5]}"><label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p></section>
   <section class="card" style="--c:${HUE[4]}"><label for="la">${t('loc')}</label><div class="frow"><div class="field"><input id="la" autocomplete="off" maxlength="300" placeholder="${t('addr_d')}" value="${esc(S.loc?S.loc.a:'')}"></div><button class="btn pri" data-a="saveloc">${t('save')}</button></div>
   ${hasMap(S.loc)?`<div class="mark"><button class="btn full geo" data-a="map" data-v="${esc(JSON.stringify(S.loc))}" aria-label="${t('on_map')}">${t('geo_ok')}${svg('go')}</button><button class="btn ic del" data-a="delloc" aria-label="${t('geo_del')}">${svg('del')}</button></div>`:`<p class="total">${t('loc_0')}</p>`}<button class="btn full mt geo" data-a="markloc" ${geoBusy?'disabled':''}>${svg('me')}${t(geoBusy?'geo_w':'here_o')}</button><button class="btn full mt geo" data-a="pickloc">${svg('pin')}${t('pick')}</button></section>
+  <section class="card" style="--c:${HUE[3]}"><h2>${t('pot_t')}</h2><div class="two">${potIn('n','')}${potIn('kg',t('kg'))}</div><div class="two">${potIn('min',t('mins'))}${potIn('prep',t('mins'))}</div><p class="total" id="potx">${potEx()}</p><p class="total">${t('pot_d')}</p></section>
   <section class="card" style="--c:${HUE[1]}"><h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button></section>
   <section class="card" style="--c:${HUE[7]}"><h2>${t('chp')}</h2><div class="field"><input id="p1" type="password" autocomplete="current-password" placeholder="${t('oldp')}" aria-label="${t('oldp')}"></div><div class="field mt"><input id="p2" type="password" autocomplete="new-password" placeholder="${t('newp')}" aria-label="${t('newp')}"></div><button class="btn full mt" data-a="chp">${t('chp')}</button></section>
   ${instHTML()}<p class="ver">Qumabad Baliq · ${t('ver')} ${APP_VERSION}</p></div></div></div>`;
@@ -168,30 +185,27 @@ function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st
   <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button><button class="${tab==='rep'?'on':''}" data-a="tab" data-v="rep">${t('rep')}</button><button class="${tab==='stock'?'on':''}" data-a="tab" data-v="stock">${t('stock')}</button></div>${listHTML()}</main>
   <div class="dock"><div class="in">${tab==='stock'?`<div class="two"><button class="btn" data-a="mv" data-v="adj">${t('m_adj')}</button><button class="btn pri" data-a="mv" data-v="in">${t('m_in')}</button></div>`:`<button class="btn pri full" data-a="new">${t('add')}</button>`}</div></div>`}</div>
   <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():sheet==='mv'?mvHTML():sheet==='item'?itemHTML():''}</div>${dlgHTML()}`;
-  const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark();wheels()}
-/* Time wheels: ask.at holds the time, the wheels show it and change it while scrolling. */
-const wheels=()=>{if(!ask||!ask.mins)return;const v=ask.at.split(':');document.querySelectorAll('.whl').forEach((w,i)=>{w.scrollTop=v[i]*w.firstChild.offsetHeight;whlOn(w,+v[i])})};
-const whlOn=(w,n)=>{const o=w.querySelector('.on');if(o)o.className='';w.children[n].className='on';w.setAttribute('aria-valuenow',n)};
-document.addEventListener('scroll',e=>{const w=e.target;if(!ask||!ask.mins||!w.classList||!w.classList.contains('whl'))return;
-  const n=Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollTop/w.firstChild.offsetHeight)));whlOn(w,n);
-  ask.at=[...document.querySelectorAll('.whl')].map(x=>two(+x.getAttribute('aria-valuenow'))).join(':')},true);
-
+  const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark();dueShown=dueKey();wheels()}
 /* The phone's Back button closes the open window instead of leaving the app. */
-const snap=()=>JSON.stringify([D.lines,D.phone,D.name,D.dlv]);
+const snap=()=>JSON.stringify([D.lines,D.phone,D.name,D.dlv,D.want]);
 function openSheet(k){sheet=k;if(!history.state)history.pushState(1,'');render()}
 function shut(){document.activeElement.blur(); // saves a price or name that is still being typed
   sheet=D=M=I=ask=null;if(history.state)history.back();render()}
 function tryClose(){if(sheet==='form'&&snap()!==D.was){ask={m:t('q_close'),b:t('close'),f:shut};render()}else shut()}
 addEventListener('popstate',()=>{if(!sheet)return;history.pushState(1,'');if(ask){ask=null;render()}else tryClose()});
 
-function openForm(o){D=o?{id:o.id,no:num(o),lines:o.lines.map(l=>({...l,kg:fkg(l.kg)})),phone:digits(o.phone),name:o.name||'',dlv:o.dlv?{...o.dlv}:null}:{lines:[],phone:'',name:'',dlv:null};D.was=snap();openSheet('form')}
+function openForm(o){D=o?{id:o.id,no:num(o),lines:o.lines.map(l=>({...l,kg:fkg(l.kg)})),phone:digits(o.phone),name:o.name||'',dlv:o.dlv?{...o.dlv}:null,want:o.want||null}:{lines:[],phone:'',name:'',dlv:null,want:null};D.was=snap();openSheet('form')}
 function saveForm(yes){const v=checkForm(false);if(!v)return;
   const was=D.id&&order(D.id)?order(D.id).lines:[],over=v.lines.filter(l=>{const s=stk(l.f);return s&&l.kg>s.n+was.reduce((a,x)=>a+(x.f===l.f?x.kg:0),0)+1e-9});
   if(over.length&&yes!==true){ask={m:t('q_over',{f:over.map(l=>`${fname(fish(l.f))} ${fkg(stk(l.f).n)} ${unit(l.f)}`).join(', ')}),b:t('save'),f:()=>saveForm(true)};return render()}
   if(D.id&&!order(D.id)){shut();return toast(t('e_gone'),1)}
-  const id=D.id||newId(),fresh=!D.id||order(id).st==='new';
+  const id=D.id||newId(),fresh=!D.id||order(id).st==='new',o=D.id?order(id):null,now=Date.now(),moved=fresh||(o.want||null)!==v.want;
+  if(v.want){if(moved)v.rdy=v.want;
+    if(moved||potMin(fishKg(o.lines))!==potMin(fishKg(v.lines)))v.start=Math.max(now,startOf(v));
+    if(moved&&(fresh||v.start>now))v.cook=null}
+  else if(moved&&o&&o.want)v.rdy=v.start=v.cook=null;
   if(commit(()=>{if(D.id)return Object.assign(order(id),v,order(id).st==='new'?{st:'open'}:{});
-    S.orders.push({id,st:'open',src:'desk',at:Date.now(),...v})},id)){tab='open';shut();toast(t('s_add'));if(fresh)askReady(id,'s_rdy')}}
+    S.orders.push({id,st:'open',src:'desk',at:Date.now(),...v})},id)){tab='open';shut();toast(t('s_add'));if(fresh&&v.want)askStart(id,'s_plan');else if(fresh||moved&&!v.want)askReady(id,'s_rdy')}}
 const dupe=(n,id)=>S.fish.some(f=>!f.off&&f.id!==id&&fname(f).toLowerCase()===n.toLowerCase());
 const setCfg=fn=>commit(()=>{fn();S.cfgDirty=(S.cfgDirty||0)+1});
 function addFish(k){const i=$('#'+k),n=cap(i.value.trim());if(!n){i.focus();return toast(t('e_name'),1)}
@@ -206,21 +220,21 @@ function move(id,fn,msg){const o=order(id);if(!o){toast(t('e_gone'),1);return re
   const n=num(o);if(commit(()=>fn(order(id)),id))toast(t(msg,{n}));render()}
 /* Minutes until ready; for a customer's order this is also what accepts it. */
 function askReady(id,msg){const r=(order(id)||{}).rdy,n=Date.now();
-  ask={m:t('q_rdy'),mins:1,at:hm(r>n?r:Math.ceil((n+72e5)/6e5)*6e5),f:at=>move(id,o=>{o.st='open';o.rdy=at},msg)};render()}
-const toMin=s=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s);return m&&m[1]<24&&m[2]<60?m[1]*60+ +m[2]:null};
-/* A time of today; just after midnight it is the next day. */
-function atTime(s){const m=toMin(s),d=new Date();if(m===null)return null;d.setHours(0,m,0,0);
-  if(d.getTime()<Date.now()-432e5)d.setDate(d.getDate()+1);return d.getTime()}
+  ask={m:t('q_rdy'),mins:1,at:hm(r>n?r:Math.ceil((n+72e5)/6e5)*6e5),f:at=>move(id,o=>{o.st='open';o.rdy=at;if(o.want&&!o.cook)o.cook=Date.now()},msg)};render()}
+/* When to begin an order for a set time; for a customer's order this is also what accepts it. A start time that is now means it has begun. */
+function askStart(id,msg){const o=order(id),n=Date.now();if(!o||o.want<=n)return askReady(id,msg);
+  const kg=fishKg(o.lines),s=o.st==='open'&&o.start||startOf(o);
+  ask={m:t('q_start'),sub:t('start_h',{h:hm(o.want),k:fkg(kg),n:dur(potMin(kg))}),at:hm(Math.max(s,n)),
+    chk:at=>at<Date.now()-18e5?t('e_past'):at>=o.want?t('e_start',{h:hm(o.want)}):'',
+    f:at=>{const n=Date.now();move(id,o=>{o.st='open';o.rdy=o.want;o.start=Math.max(at,n);o.cook=at<=n?n:null},at<=n?'s_go':msg)}};render()}
 Object.assign(A,{
  login,tab:v=>{tab=v;scrollTo(0,0);render()},per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
  mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:saveMove,
  mdel:v=>{const m=S.moves.find(x=>x.id===v);ask={m:t('q_mv',{f:fname(fish(m.f)),n:mvTxt(m)}),b:t('del'),f:()=>{delMove(v);toast(t('s_mdel',{f:fname(fish(m.f)),n:mvTxt(m)}))}};render()},
  addf:addFish,liq:v=>{I.n=$('#nx').value;I.l=!!v;render()},item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
- accept:v=>askReady(v,'s_acc'),rdy:v=>askReady(v,'s_rdy'),
- atstep:v=>{const m=toMin(ask.at),x=(Math.round((m+ +v)/10)*10+1440)%1440;ask.at=two(Math.floor(x/60))+':'+two(x%60);wheels()},
- whl:(v,e)=>{const w=e.parentNode;w.scrollTop=v*e.offsetHeight},
- atok:()=>{const at=atTime(ask.at);if(!at||at<=Date.now())return toast(t('e_past'),1);const f=ask.f;ask=null;f(at)},
+ accept:v=>(order(v)||{}).want?askStart(v,'s_acc'):askReady(v,'s_acc'),plan:v=>askStart(v,'s_plan'),
+ go:v=>{const f=()=>move(v,o=>{o.cook=Date.now()},'s_go'),o=order(v);if(o&&o.start>Date.now()+6e5){ask={m:t('q_go',{h:hm(o.start)}),b:t('yes_'),ok:1,f};render()}else f()},rdy:v=>askReady(v,'s_rdy'),
  give:v=>move(v,o=>{o.st='done';o.done=Date.now();for(const l of o.lines)for(const k of['p','c','v'])if(price(l,k)!==null)l[k]=price(l,k)},'s_give'),
  back:v=>move(v,o=>{o.st='open';o.rdy=null;delete o.done},'s_back'),
  del:v=>{const o=order(v);ask={m:t(o.src==='app'?'q_dela':'q_del',{n:num(o)}),b:t('del'),f:()=>move(v,x=>{x.st='del'},'s_del')};render()},
@@ -242,13 +256,16 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset.m||el.id==
 document.addEventListener('change',e=>{const k=e.target.dataset.q;if(!k)return;const f=fish(e.target.dataset.v),raw=e.target.value.trim(),n=num3(raw),no=m=>{toast(m,1);e.target.value=f[k]?fkg(f[k]):''};
   if(raw&&n===null||k==='v'&&(!n||n>1000))return no(t('e_q'));
   setCfg(()=>{const g=fish(f.id);if(k==='v'&&n&&g.v&&typeof g.c==='number')g.c=Math.round(g.c*n/g.v);if(n)g[k]=n;else delete g[k]})});
+document.addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;const n=num3(e.target.value.trim());
+  if(n===null||!n&&k!=='prep'||k==='n'&&(n%1||n>50)||n>600){toast(t('e_q'),1);e.target.value=fkg(pot()[k]);return}
+  setCfg(()=>{S.pot={...pot(),[k]:n}});$('#potx').innerHTML=potEx()});
 document.addEventListener('change',e=>{const k=e.target.dataset.m;if(!k)return;const d=e.target.value.replace(/\D/g,''),id=e.target.dataset.v;
   setCfg(()=>{if(d)fish(id)[k]=+d;else delete fish(id)[k]})});
 document.addEventListener('input',e=>{if(e.target.id==='tel'){phoneInput(e.target);$('#tele').hidden=true;$('#telf').classList.remove('err')}});
 document.addEventListener('change',e=>{const id=e.target.dataset.f;if(!id)return;const n=cap(e.target.value.trim()),f=fish(id);
   if(!n||dupe(n,id)){toast(n?t('e_dup',{f:n}):t('e_name'),1);e.target.value=fname(f);return}
   if(n!==fname(f))setCfg(()=>{const a=names(f);a[li()]=n;fish(id).n=a});e.target.value=fname(fish(id))});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nf'||e.target.id==='nx'))addFish(e.target.id);if(e.key==='Enter'&&(e.target.dataset.m||e.target.dataset.q||e.target.id==='mq'||e.target.id==='mp'))e.target.blur();if(e.key==='Enter'&&e.target.id==='pw')login();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='nf'||e.target.id==='nx'))addFish(e.target.id);if(e.key==='Enter'&&(e.target.dataset.m||e.target.dataset.q||e.target.dataset.p||e.target.id==='mq'||e.target.id==='mp'))e.target.blur();if(e.key==='Enter'&&e.target.id==='pw')login();
   if(e.key==='Escape'){if(ask||langOpen){ask=null;langOpen=false;render()}else if(sheet)tryClose()}});
 
 /* Keep the screen on, otherwise the phone sleeps and new orders are not heard. */

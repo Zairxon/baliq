@@ -1,4 +1,5 @@
-// Sends a push to every reception phone when a customer orders, and repeats it until the order is accepted.
+// Sends a push to every reception phone when a customer orders, and repeats it until the order is accepted;
+// also when it is time to start cooking an order for a later hour (the database repeats that one every minute).
 // Called only by the database (see push.sql), which proves itself with the hook secret.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -6,6 +7,8 @@ import webpush from "npm:web-push@3.6.7";
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const LANGS = ["uzc", "uzl", "ru", "en"];
 const NEW = ["Янги буюртма № ", "Yangi buyurtma № ", "Новый заказ № ", "New order No. "];
+const BY = ["{h} га", "{h} ga", "к {h}", "for {h}"];
+const DUE = ["Тайёрлаш вақти келди: № ", "Tayyorlash vaqti keldi: № ", "Пора готовить: № ", "Time to cook: No. "];
 const KG = ["кг", "kg", "кг", "kg"], PCS = ["дона", "dona", "шт", "pcs"], SUM = ["сўм", "so‘m", "сум", "soum"];
 const LTR = ["л", "l", "л", "l"];
 const LOW = ["Омборда тугаяпти", "Omborda tugayapti", "Заканчивается на складе", "Running low in stock"];
@@ -54,17 +57,33 @@ function total(lines: any[], l: number) {
   return " = " + String(lines.reduce((s, x) => s + Math.round(x.p * x.kg), 0)).replace(/\B(?=(\d{3})+$)/g, " ") + " " + SUM[l];
 }
 
+// deno-lint-ignore no-explicit-any
+function goods(d: any, l: number) {
+  // deno-lint-ignore no-explicit-any
+  const item = (f: string) => d.fish.find((y: any) => y.id === f);
+  // deno-lint-ignore no-explicit-any
+  return d.order.lines.map((x: any) => {
+    const f = item(x.f), name = f ? (typeof f.n === "string" ? f.n : f.n[l]) : "—";
+    return `${name} ${l === 3 ? x.kg : String(x.kg).replace(".", ",")} ${(f?.x ? PCS : KG)[l]}`;
+  }).join(", ");
+}
+const hm = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit" });
+const by = (ms: number | null, l: number) => ms ? ", " + BY[l].replace("{h}", hm(ms)) : "";
+
+async function due(hook: string, id: string) {
+  const d = await load(hook, id), o = d?.order;
+  if (!o?.due) return;
+  await send(hook, d, d.subs, (l) => ({ title: DUE[l] + o.no + by(o.want, l), body: goods(d, l) + "\n" + [o.phone, o.name].filter(Boolean).join(" · ") }), o.id);
+}
+
 async function ring(hook: string, id: string) {
   for (let i = 0; i < REPEATS; i++) {
     if (i) await new Promise((r) => setTimeout(r, PAUSE));
     const d = await load(hook, id), o = d?.order;
     if (!o || o.st !== "new") return;
-    // deno-lint-ignore no-explicit-any
-    const fish = (f: string, l: number) => { const x = d.fish.find((y: any) => y.id === f); return x ? (typeof x.n === "string" ? x.n : x.n[l]) : "—"; };
     await send(hook, d, d.subs, (l) => ({
-      title: NEW[l] + o.no,
-      // deno-lint-ignore no-explicit-any
-      body: o.lines.map((x: any) => `${fish(x.f, l)} ${l === 3 ? x.kg : String(x.kg).replace(".", ",")} ${(d.fish.find((y: any) => y.id === x.f)?.x ? PCS : KG)[l]}`).join(", ") + total(o.lines, l) + "\n" + [o.phone, o.name].filter(Boolean).join(" · "),
+      title: NEW[l] + o.no + by(o.want, l),
+      body: goods(d, l) + total(o.lines, l) + "\n" + [o.phone, o.name].filter(Boolean).join(" · "),
     }), o.id);
   }
 }
@@ -73,7 +92,7 @@ async function ring(hook: string, id: string) {
 async function client(hook: string, id: string, k: string) {
   const d = await load(hook, id), o = d?.order;
   if (!o || !CT[k] || !d.csubs.length || (k === "del") !== (o.st === "del")) return;
-  const h = o.rdy && k !== "del" ? new Date(o.rdy).toLocaleTimeString("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit" }) : "";
+  const h = o.rdy && k !== "del" ? hm(o.rdy) : "";
   await send(hook, d, d.csubs, (l) => ({ title: CT[k][l].replace("{n}", o.no), body: h ? AT[l].replace("{h}", h) : "Qumabad Baliq" }), o.id, 3600);
 }
 
@@ -104,6 +123,7 @@ Deno.serve(async (req) => {
     await send(b.hook, d, d.subs.filter((s: any) => s.endpoint === b.test), (l) => ({ title: TEST[l][0], body: TEST[l][1] }), "test");
   } else if (Array.isArray(b.low)) EdgeRuntime.waitUntil(low(b.hook, b.low).catch((e) => console.error(e)));
   else if (typeof b.client === "string") EdgeRuntime.waitUntil(client(b.hook, b.client, String(b.k)).catch((e) => console.error(e)));
+  else if (typeof b.due === "string") EdgeRuntime.waitUntil(due(b.hook, b.due).catch((e) => console.error(e)));
   else if (typeof b.id === "string") EdgeRuntime.waitUntil(ring(b.hook, b.id).catch((e) => console.error(e)));
   return new Response("ok");
 });
