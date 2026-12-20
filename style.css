@@ -43,13 +43,13 @@ h2.day{font-size:14px;color:var(--mut);margin:14px 2px 6px}
 .body{flex:1;overflow:auto;padding:12px}
 .save{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--bd)}
 .save .btn{min-height:50px;font-size:17px}
-.body h2,label{display:block;font-size:15px;font-weight:700;margin:14px 0 6px}
+.body h2,label{display:block;font-size:15px;font-weight:700;margin:20px 0 8px}
 .body h2:first-child{margin-top:0}
 label small{font-weight:400;color:var(--mut);font-size:14px}
-.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.kinds button{min-height:46px;padding:5px 10px;border-radius:11px;background:#fff;border-left:5px solid var(--c);box-shadow:var(--sh);font-weight:700;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.kinds button{min-height:54px;padding:8px 12px;border-radius:11px;background:#fff;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 13%,#fff),#fff 70%);border-left:5px solid var(--c);box-shadow:var(--sh);font-weight:700;text-align:left;line-height:1.25;overflow-wrap:anywhere}
 .kinds .on{background:var(--pri);color:#fff}
-.wline{background:#fff;border-left:5px solid var(--c);border-radius:12px;padding:8px 10px;margin-top:8px;box-shadow:var(--sh)}
+.wline{background:#fff;border-left:5px solid var(--c);border-radius:12px;padding:10px;margin-top:12px;box-shadow:var(--sh)}
 .wline>b{display:block;margin-bottom:8px;overflow-wrap:anywhere}
 .step{display:flex;gap:8px;align-items:center}
 .step .btn.ic{font-size:24px;width:48px;min-height:44px}
@@ -83,7 +83,11 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .tag.new{background:#fde7cc;color:#7d430b}.tag.open{background:#d6f0e1;color:#135c38}.tag.del{background:#fbe3e1;color:var(--bad)}
 .note{background:#fff4e5;border-left:5px solid #d9822b;box-shadow:var(--sh);border-radius:12px;padding:7px 12px;margin-bottom:8px;font-weight:600;font-size:14px}
 .hero{display:block;width:170px;margin:4px auto 14px}
-.ban{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;box-shadow:var(--sh);padding:8px 14px;margin-bottom:12px;color:var(--pri)}
+.ban{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,#d3e8ec,#fff 75%);border-radius:12px;box-shadow:var(--sh);padding:8px 14px;margin-bottom:18px;color:var(--pri)}
+.callb{display:flex;align-items:center;gap:12px;margin-top:18px;padding:9px 12px;min-height:54px;background:#fff;border-left:5px solid var(--ok);border-radius:12px;box-shadow:var(--sh);color:var(--mut);font-size:13px;font-weight:600;text-decoration:none}
+.callb svg{flex:none;width:36px;height:36px;padding:8px;border-radius:50%;background:#d6f0e1;color:var(--ok)}
+.callb b{display:block;font-size:16px;color:var(--fg)}
+.callb:active{transform:scale(.98)}
 .ban img{width:74px;height:auto;display:block}
 .btn:disabled{opacity:.6}
 .login{max-width:380px;margin:0 auto;padding:24px 20px}
@@ -98,7 +102,8 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .mins button{min-height:44px;border-radius:10px;background:#fff;border:1px solid #e3ecee;box-shadow:var(--sh);font-weight:700;font-size:15px}
 .mins button:active{background:var(--pri);border-color:var(--pri);color:#fff}
 .card{background:#fff;border-left:5px solid var(--c,#2a8c9c);border-radius:12px;box-shadow:var(--sh);padding:10px 12px 12px 10px;margin-bottom:10px}
-.card.mt2{margin-top:14px}
+.card.mt2{margin-top:20px}
+.card label+.field+label,.card .field~label{margin-top:16px}
 .card>h2:first-child,.card>label:first-child{margin-top:0}
 .card .field{background:#f5f9fa}.card .field:focus-within{background:#fff}
 .card .total{margin:8px 0 0;font-size:13px}.card .frow{margin-bottom:0}
@@ -137,5 +142,5 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .rrow small{display:block;color:var(--mut);font-size:13px}
 .rrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rrow.big{font-size:17px;font-weight:700}
-a.btn{display:block;text-align:center;text-decoration:none}
+a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .dlg .langs{margin-bottom:12px}
