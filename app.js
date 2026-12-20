@@ -72,6 +72,8 @@ const lowHTML=()=>lows().map(f=>`<p class="note">${esc(fname(f))}: ${stk(f.id).n
 const waits=o=>o.st==='open'&&!!o.want&&!o.cook;
 const isDue=o=>waits(o)&&(o.start||0)<=Date.now(),isLater=o=>waits(o)&&o.start>Date.now();
 const startTxt=s=>s<=Date.now()?t('due'):t('start_in',{h:hm(s),n:dur((s-Date.now())/6e4)});
+/* Queue order: the promised time, or the estimate when none was set. */
+const readyAt=o=>o.rdy||o.want||o.at+potMin(fishKg(o.lines))*6e4;
 const startOf=o=>o.want-potMin(fishKg(o.lines))*6e4;
 const planHTML=o=>!o.want||o.st==='done'?'':`<div class="plan"><b>${t('by_h',{h:hm(o.want)})}</b>${o.cook?'':`<span data-l="${o.st==='new'?startOf(o):o.start}">${startTxt(o.st==='new'?startOf(o):o.start)}</span>`}</div>`;
 setInterval(()=>document.querySelectorAll('[data-l]').forEach(e=>{e.textContent=startTxt(+e.dataset.l)}),1e4);
@@ -120,7 +122,7 @@ function listHTML(){
   if(tab==='stock')return stockHTML();
   if(tab==='open'){const nw=S.orders.filter(o=>o.st==='new').sort((a,b)=>a.at-b.at),os=S.orders.filter(o=>o.st==='open').sort((a,b)=>a.at-b.at);
     if(!nw.length&&!os.length)return`<p class="empty">${t('none')}</p>`;
-    const lt=os.filter(isLater).sort((a,b)=>a.start-b.start),now=os.filter(o=>!isLater(o)).sort((a,b)=>isDue(b)-isDue(a)||a.at-b.at);
+    const lt=os.filter(isLater).sort((a,b)=>a.start-b.start),now=os.filter(o=>!isLater(o)).sort((a,b)=>readyAt(a)-readyAt(b)||a.at-b.at);
     const part=(h,g)=>g.length?(lt.length?`<h2 class="day">${t(h)} · ${g.length}</h2>`:'')+`<p class="total">${t('total')}: ${sums(g)}</p>`+g.map(orderHTML).join(''):'';
     return nw.map(orderHTML).join('')+part('now_h',now)+part('later_h',lt)}
   const g={};for(const o of S.orders)if(o.st==='done')(g[dkey(o.done)]??=[]).push(o);
