@@ -220,7 +220,7 @@ const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].fi
 const digits=p=>(p||'').replace(/\D/g,'').slice(3);
 const full=d=>d?'+998 '+fph(d):'';
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join('');
-const ic={go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ic={go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
 
 const SB='https://tzxflegbfqqdbzdnhbnz.supabase.co/rest/v1/rpc/';
