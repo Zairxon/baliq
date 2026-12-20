@@ -168,7 +168,13 @@ function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st
   <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button><button class="${tab==='rep'?'on':''}" data-a="tab" data-v="rep">${t('rep')}</button><button class="${tab==='stock'?'on':''}" data-a="tab" data-v="stock">${t('stock')}</button></div>${listHTML()}</main>
   <div class="dock"><div class="in">${tab==='stock'?`<div class="two"><button class="btn" data-a="mv" data-v="adj">${t('m_adj')}</button><button class="btn pri" data-a="mv" data-v="in">${t('m_in')}</button></div>`:`<button class="btn pri full" data-a="new">${t('add')}</button>`}</div></div>`}</div>
   <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():sheet==='mv'?mvHTML():sheet==='item'?itemHTML():''}</div>${dlgHTML()}`;
-  const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark()}
+  const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark();wheels()}
+/* Time wheels: ask.at holds the time, the wheels show it and change it while scrolling. */
+const wheels=()=>{if(!ask||!ask.mins)return;const v=ask.at.split(':');document.querySelectorAll('.whl').forEach((w,i)=>{w.scrollTop=v[i]*w.firstChild.offsetHeight;whlOn(w,+v[i])})};
+const whlOn=(w,n)=>{const o=w.querySelector('.on');if(o)o.className='';w.children[n].className='on';w.setAttribute('aria-valuenow',n)};
+document.addEventListener('scroll',e=>{const w=e.target;if(!ask||!ask.mins||!w.classList||!w.classList.contains('whl'))return;
+  const n=Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollTop/w.firstChild.offsetHeight)));whlOn(w,n);
+  ask.at=[...document.querySelectorAll('.whl')].map(x=>two(+x.getAttribute('aria-valuenow'))).join(':')},true);
 
 /* The phone's Back button closes the open window instead of leaving the app. */
 const snap=()=>JSON.stringify([D.lines,D.phone,D.name,D.dlv]);
@@ -205,9 +211,6 @@ const toMin=s=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s);return m&&m[1]<24&&m[2]<60?
 /* A time of today; just after midnight it is the next day. */
 function atTime(s){const m=toMin(s),d=new Date();if(m===null)return null;d.setHours(0,m,0,0);
   if(d.getTime()<Date.now()-432e5)d.setDate(d.getDate()+1);return d.getTime()}
-document.addEventListener('input',e=>{if(e.target.id!=='at')return;const d=e.target.value.replace(/\D/g,'').slice(0,4);
-  e.target.value=ask.at=d.length>2?d.slice(0,2)+':'+d.slice(2):d});
-document.addEventListener('focusin',e=>{if(e.target.id==='at')e.target.select()});
 Object.assign(A,{
  login,tab:v=>{tab=v;scrollTo(0,0);render()},per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
  mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:saveMove,
@@ -215,8 +218,9 @@ Object.assign(A,{
  addf:addFish,liq:v=>{I.n=$('#nx').value;I.l=!!v;render()},item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
  accept:v=>askReady(v,'s_acc'),rdy:v=>askReady(v,'s_rdy'),
- atstep:v=>{const m=toMin(ask.at)??toMin(hm(Date.now())),x=(Math.round((m+ +v)/10)*10+1440)%1440;$('#at').value=ask.at=two(Math.floor(x/60))+':'+two(x%60)},
- atok:()=>{const at=atTime(ask.at);if(!at||at<=Date.now()){$('#at').focus();return toast(t(at?'e_past':'e_time'),1)}const f=ask.f;ask=null;f(at)},
+ atstep:v=>{const m=toMin(ask.at),x=(Math.round((m+ +v)/10)*10+1440)%1440;ask.at=two(Math.floor(x/60))+':'+two(x%60);wheels()},
+ whl:(v,e)=>{const w=e.parentNode;w.scrollTop=v*e.offsetHeight},
+ atok:()=>{const at=atTime(ask.at);if(!at||at<=Date.now())return toast(t('e_past'),1);const f=ask.f;ask=null;f(at)},
  give:v=>move(v,o=>{o.st='done';o.done=Date.now();for(const l of o.lines)for(const k of['p','c','v'])if(price(l,k)!==null)l[k]=price(l,k)},'s_give'),
  back:v=>move(v,o=>{o.st='open';o.rdy=null;delete o.done},'s_back'),
  del:v=>{const o=order(v);ask={m:t(o.src==='app'?'q_dela':'q_del',{n:num(o)}),b:t('del'),f:()=>move(v,x=>{x.st='del'},'s_del')};render()},

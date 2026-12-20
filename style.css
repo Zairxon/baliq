@@ -197,3 +197,11 @@ main .body>.card.mt2{margin-top:18px}
 .dlg .step+.acts{margin-top:12px}.dlg .step .btn.ic{font-size:18px}
 /* The same gap before every section of the order form, in both apps */
 .body .kinds~h2,.body .wline~h2{margin-top:20px}.sheet .body .card.mt2,main .body>.card.mt2{margin-top:20px}.body h2+.wline{margin-top:6px}
+/* Time wheels: hours and minutes scroll separately */
+.dlg h2{font-size:15px;font-weight:700;margin:4px 0 6px}
+.whls{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--bd);border-radius:12px;background:#f5f9fa;overflow:hidden}
+.whls::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:36px;margin-top:-18px;border-radius:9px;background:#d3e8ec}
+.whls b{position:relative;font-size:16px}
+.whl{position:relative;width:64px;height:108px;padding:36px 0;overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-mask:linear-gradient(#0005,#000 34%,#000 66%,#0005);mask:linear-gradient(#0005,#000 34%,#000 66%,#0005)}
+.whl::-webkit-scrollbar{display:none}.whl:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:9px}
+.whl i{display:grid;place-items:center;height:36px;font-style:normal;font-size:14px;font-weight:600;color:var(--mut);scroll-snap-align:center;font-variant-numeric:tabular-nums}.whl .on{font-size:16px;font-weight:700;color:var(--fg)}

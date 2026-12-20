@@ -76,8 +76,9 @@ r_buy:['Харид қилинди','Xarid qilindi','Закуплено','Purchas
 r_loss:['Қайта санашда камайди','Qayta sanashda kamaydi','Списано при пересчёте','Written off at recount'],
 fish_b:['Балиқ','Baliq','Рыба','Fish'],
 q_rdy:['Буюртма қачон тайёр бўлади?','Buyurtma qachon tayyor bo‘ladi?','Когда будет готов заказ?','When will the order be ready?'],
+hrs:['Соат','Soat','Часы','Hours'],
+mnts:['Дақиқа','Daqiqa','Минуты','Minutes'],
 by_time:['Ёки аниқ вақтни кўрсатинг','Yoki aniq vaqtni ko‘rsating','Или укажите точное время','Or set an exact time'],
-e_time:['Вақтни тўғри киритинг, масалан 18:30','Vaqtni to‘g‘ri kiriting, masalan 18:30','Введите время правильно, например 18:30','Enter a valid time, for example 18:30'],
 e_past:['Бу вақт ўтиб кетган','Bu vaqt o‘tib ketgan','Это время уже прошло','This time has already passed'],
 mins:['дақ','daq','мин','min'],
 set_rdy:['Тайёр бўлиш вақтини белгилаш','Tayyor bo‘lish vaqtini belgilash','Указать время готовности','Set the ready time'],
@@ -317,7 +318,7 @@ const langBtn=()=>`<button class="lb" data-a="langs" aria-label="${t('lang')}">$
 const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><div>${langsHTML()}<button class="btn full" data-a="langs">${t('close')}</button></div></div>`
   :ask&&ask.map?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${t('q_map')}</p><div class="two mb"><a class="btn pri" target="_blank" rel="noopener" href="https://yandex.uz/maps/?rtext=~${ask.map.lat},${ask.map.lng}&rtt=auto">Yandex</a><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ask.map.lat},${ask.map.lng}">Google</a></div><button class="btn full" data-a="no">${t('close')}</button></div></div>`
   :ask&&ask.mins?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div>
-    <label for="at">${t('by_time')}</label><div class="step"><button class="btn ic" data-a="atstep" data-v="-10" aria-label="${t('less')}">−</button><div class="field"><input id="at" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="18:30" value="${esc(ask.at)}"></div><button class="btn ic" data-a="atstep" data-v="10" aria-label="${t('more')}">+</button></div>
+    <h2>${t('by_time')}</h2><div class="step"><button class="btn ic" data-a="atstep" data-v="-10" aria-label="${t('less')}">−</button><div class="whls">${[[24,'hrs'],[60,'mnts']].map(([n,k])=>`<div class="whl" tabindex="0" role="spinbutton" aria-label="${t(k)}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n},(_,i)=>`<i data-a="whl" data-v="${i}">${two(i)}</i>`).join('')}</div>`).join('<b>:</b>')}</div><button class="btn ic" data-a="atstep" data-v="10" aria-label="${t('more')}">+</button></div>
     <div class="acts"><button class="btn" data-a="no">${t('close')}</button><button class="btn pri" data-a="atok">${t('save')}</button></div></div></div>`
   :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
