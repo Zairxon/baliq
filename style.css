@@ -195,3 +195,5 @@ main .body>.card.mt2{margin-top:18px}
 @media(max-width:350px){.wline .step{width:166px}.wline .step .btn.ic{width:38px}}
 @supports(-webkit-touch-callout:none){.field input,.step .field input,.wline .field input,.two .field input{font-size:16px}}
 .dlg .step+.acts{margin-top:12px}.dlg .step .btn.ic{font-size:18px}
+/* The same gap before every section of the order form, in both apps */
+.body .kinds~h2,.body .wline~h2{margin-top:20px}.sheet .body .card.mt2,main .body>.card.mt2{margin-top:20px}.body h2+.wline{margin-top:6px}
