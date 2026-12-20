@@ -169,3 +169,10 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .sheet .card.mt2{margin:12px 0 0;padding:8px 10px 10px}.sheet .card.mt2 .field~label{margin-top:10px}.sheet .card.mt2 .field{min-height:42px}
 .save .btn{min-height:46px;font-size:16px}.save{padding-top:6px}.sheet>.body{padding-top:10px}
 @media(max-width:350px){.wline .step{width:172px;gap:4px}.wline .step .btn.ic{width:38px}}
+/* Phone, name and address: the same text size as the rest of the form */
+.body h2,.card.mt2 label{margin:12px 0 5px;font-size:14px}.card.mt2{margin:10px 0 0;padding:8px 10px 9px}.card.mt2 label small{font-size:13px}
+.card.mt2 .field~label,.card.mt2 .per+label{margin-top:8px}
+.card.mt2 .field,.sheet .card.mt2 .field{min-height:38px;padding:0 10px}.card.mt2 .field input{height:35px;font-size:14px}.card.mt2 .field span{font-size:14px}
+.card.mt2>label:first-child,.card.mt2>h2:first-child{margin-top:0}
+.card.mt2 .per button{min-height:38px;font-size:14px}
+@supports(-webkit-touch-callout:none){.card.mt2 .field input,.card.mt2 .field span{font-size:16px}} /* iPhone zooms the page into smaller fields */
