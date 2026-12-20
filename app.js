@@ -113,7 +113,7 @@ function listHTML(){
   return ks.slice(0,days).map(k=>`<h2 class="day">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</h2><p class="total">${t('total')}: ${sums(g[k])}</p>`+g[k].sort((a,b)=>b.done-a.done).map(orderHTML).join('')).join('')+(ks.length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}
 const mvTxt=m=>{const f=fish(m.f)||{};return(m.q>0?'+':'−')+sq(f,Math.abs(m.q))};
 function stockHTML(){const ms=S.moves.filter(m=>m.st==='ok').sort((a,b)=>b.at-a.at),g={};for(const m of ms)(g[dkey(m.at)]??=[]).push(m);
-  return`${lowHTML()}${[false,true].map(x=>{const fs=S.fish.filter(f=>!f.off&&!!f.x===x);return!fs.length?'':`<h2 class="day">${t(x?'extra':'fish_b')}</h2><section class="rep">${fs.map(f=>{const s=stk(f.id);return`<div class="rrow"><span>${esc(fname(f))}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b></div>`}).join('')}</section>`}).join('')}
+  return`${lowHTML()}${[false,true].map(x=>{const fs=S.fish.filter(f=>!f.off&&!!f.x===x);return`<h2 class="day">${t(x?'extra':'fish_b')}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<button class="rrow go" data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button>`}).join('')}</section>`:''}<button class="btn full mt" data-a="newi" data-v="${x?1:''}">${t(x?'nx':'nf')}</button>`}).join('')}
   <h2 class="day">${t('hist')}</h2>${!ms.length?`<p class="empty">${t('hist_0')}</p>`:Object.keys(g).slice(0,days).map(k=>`<p class="total">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</p><section class="rep mb">${g[k].map(m=>{const f=fish(m.f)||{};return`<div class="rrow"><span>${esc(fname(fish(m.f)))}<small>${t('m_'+m.k)} · ${hm(m.at)}${m.k==='in'?` · ${fm(m.pr)} / ${su(f)}`:''}</small></span><b>${mvTxt(m)}${m.k==='in'?`<small>${fm(m.q*m.pr)}</small>`:''}</b><button class="btn ic del" data-a="mdel" data-v="${m.id}" aria-label="${t('del')}">${svg('del')}</button></div>`}).join('')}</section>`).join('')+(Object.keys(g).length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}`}
 /* M: the delivery or recount being written */
 let M=null;
@@ -141,12 +141,15 @@ const formHTML=()=>`<div class="sheet">${sheetHead(D.id?t('edit',{n:D.no}):t('ad
   <div class="save"><div class="in"><button class="btn pri full" data-a="save">${t('save')}<span data-sum>${btnSum()}</span></button></div></div></div>`;
 const money=(f,k,n)=>`<label>${t(n)}<div class="field"><input data-m="${k}" data-v="${esc(f.id)}" inputmode="numeric" autocomplete="off" value="${typeof f[k]==='number'?grp(String(f[k])):''}"><span>${t('sum')}</span></div></label>`;
 const dec=(f,k,n)=>`<label>${n}<div class="field"><input data-q="${k}" data-v="${esc(f.id)}" inputmode="decimal" autocomplete="off" maxlength="8" value="${f[k]?fkg(f[k]):''}"></div></label>`;
-const itemsHTML=x=>S.fish.filter(f=>!f.off&&!!f.x===x).map(f=>`<div class="item"><div class="frow"><div class="field"><input data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}" aria-label="${t(x?'extra':'kind')}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div><div class="two">${money(f,'p',x?'price_pc':'price_kg')}${money(f,'c','cost')}${dec(f,'m',t('lim',{u:su(f)}))}${x?dec(f,'v',t('por')):''}</div></div>`).join('')+
-  `<div class="frow"><div class="field"><input id="${x?'nx':'nf'}" maxlength="40" autocomplete="off" placeholder="${t(x?'newx':'newf')}" aria-label="${t(x?'newx':'newf')}"></div><button class="btn pri" data-a="addf" data-v="${x?'nx':'nf'}">${t('addf')}</button></div>`;
+/* I: the item opened from the stock, {id} or {x} for a new one. Every field is saved as soon as it is left. */
+let I=null;
+const itemHTML=()=>{const f=I.id&&fish(I.id),x=f?!!f.x:I.x,k=x?'nx':'nf';return`<div class="sheet">${sheetHead(t(f?'goods':k))}<div class="body"><div class="in">${f?`
+  <label for="inm">${t('iname')}</label><div class="frow"><div class="field"><input id="inm" data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div><p class="total">${t('fish_h')}</p>
+  <div class="two">${money(f,'p',x?'price_pc':'price_kg')}${money(f,'c','cost')}${dec(f,'m',t('lim',{u:su(f)}))}${x?dec(f,'v',t('por')):''}</div><p class="total mt">${t('cost_h')}</p>`
+  :`<label for="${k}">${t('iname')}</label><div class="field"><input id="${k}" maxlength="40" autocomplete="off"></div>`}</div></div>
+  <div class="save"><div class="in"><button class="btn pri full" data-a="${f?'close':'addf'}" data-v="${k}">${t(f?'save':'addf')}</button></div></div></div>`};
 const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><div class="in">
   <h2>${t('lang')}</h2>${langsHTML()}
-  <h2>${t('fishes')}</h2><p class="total">${t('fish_h')} ${t('cost_h')}</p>${itemsHTML(false)}
-  <h2>${t('extra')}</h2>${itemsHTML(true)}
   <h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}
   <label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p>
   <h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button>
@@ -160,14 +163,14 @@ function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st
   ${updHTML()}${online?'':`<p class="note">${t('off')}</p>`}${pushCard()}${tab==='open'?lowHTML():''}
   <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button><button class="${tab==='rep'?'on':''}" data-a="tab" data-v="rep">${t('rep')}</button><button class="${tab==='stock'?'on':''}" data-a="tab" data-v="stock">${t('stock')}</button></div>${listHTML()}</main>
   <div class="dock"><div class="in">${tab==='stock'?`<div class="two"><button class="btn" data-a="mv" data-v="adj">${t('m_adj')}</button><button class="btn pri" data-a="mv" data-v="in">${t('m_in')}</button></div>`:`<button class="btn pri full" data-a="new">${t('add')}</button>`}</div></div>`}</div>
-  <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():sheet==='mv'?mvHTML():''}</div>${dlgHTML()}`;
+  <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():sheet==='mv'?mvHTML():sheet==='item'?itemHTML():''}</div>${dlgHTML()}`;
   const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark()}
 
 /* The phone's Back button closes the open window instead of leaving the app. */
 const snap=()=>JSON.stringify([D.lines,D.phone,D.name]);
 function openSheet(k){sheet=k;if(!history.state)history.pushState(1,'');render()}
 function shut(){document.activeElement.blur(); // saves a price or name that is still being typed
-  sheet=D=M=ask=null;if(history.state)history.back();render()}
+  sheet=D=M=I=ask=null;if(history.state)history.back();render()}
 function tryClose(){if(sheet==='form'&&snap()!==D.was){ask={m:t('q_close'),b:t('close'),f:shut};render()}else shut()}
 addEventListener('popstate',()=>{if(!sheet)return;history.pushState(1,'');if(ask){ask=null;render()}else tryClose()});
 
@@ -183,7 +186,7 @@ const dupe=(n,id)=>S.fish.some(f=>!f.off&&f.id!==id&&fname(f).toLowerCase()===n.
 const setCfg=fn=>commit(()=>{fn();S.cfgDirty=(S.cfgDirty||0)+1});
 function addFish(k){const i=$('#'+k),n=cap(i.value.trim());if(!n){i.focus();return toast(t('e_name'),1)}
   if(dupe(n))return toast(t('e_dup',{f:n}),1);
-  setCfg(()=>S.fish.push({id:'f'+Date.now().toString(36),n:[n,n,n,n],...(k==='nx'?{x:1}:{})}));render()}
+  const id='f'+Date.now().toString(36);if(setCfg(()=>S.fish.push({id,n:[n,n,n,n],...(k==='nx'?{x:1}:{})}))){I={id};toast(t('s_item',{f:n}));render()}}
 async function login(){const p=$('#pw').value;if(!p||logging)return;logging=true;
   try{const r=await rpc('baliq_login',{p_pass:p});if(r.err)return toast(t(r.err==='locked'?'e_lock':'e_bad'),1);
     S.tok=r.token;S.rev=0;store();render();sync();pushOn()}catch(e){toast(t('e_net'),1)}finally{logging=false}}
@@ -197,13 +200,13 @@ Object.assign(A,{
  login,tab:v=>{tab=v;scrollTo(0,0);render()},per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
  mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:saveMove,
  mdel:v=>{const m=S.moves.find(x=>x.id===v);ask={m:t('q_mv',{f:fname(fish(m.f)),n:mvTxt(m)}),b:t('del'),f:()=>{delMove(v);toast(t('s_mdel',{f:fname(fish(m.f)),n:mvTxt(m)}))}};render()},
- addf:addFish,
+ addf:addFish,item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
  accept:v=>askReady(v,'s_acc'),rdy:v=>askReady(v,'s_rdy'),
  give:v=>move(v,o=>{o.st='done';o.done=Date.now();for(const l of o.lines)for(const k of['p','c','v'])if(price(l,k)!==null)l[k]=price(l,k)},'s_give'),
  back:v=>move(v,o=>{o.st='open';o.rdy=null;delete o.done},'s_back'),
  del:v=>{const o=order(v);ask={m:t(o.src==='app'?'q_dela':'q_del',{n:num(o)}),b:t('del'),f:()=>move(v,x=>{x.st='del'},'s_del')};render()},
- delf:v=>{ask={m:t('q_fish',{f:fname(fish(v))}),b:t('del'),f:()=>{setCfg(()=>{fish(v).off=1});render()}};render()},
+ delf:v=>{ask={m:t('q_fish',{f:fname(fish(v))}),b:t('del'),f:()=>{const f=fname(fish(v));if(setCfg(()=>{fish(v).off=1})){shut();toast(t('s_idel',{f}))}}};render()},
  lang:v=>{commit(()=>{S.lang=v});langOpen=false;render();pushOn()},push:()=>pushOn(true),ptest:pushTest,
  savetel:()=>{const d=$('#tel').value.replace(/\D/g,''),bad=!!d&&d.length!==9;$('#tele').hidden=!bad;$('#telf').classList.toggle('err',bad);
    if(bad)return toast(t('e_ph'),1);if(setCfg(()=>{S.tel=full(d)}))toast(t('s_tel'))},

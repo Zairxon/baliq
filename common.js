@@ -26,7 +26,7 @@ older:['Олдингиларини кўрсатиш','Oldingilarini ko‘rsatish
 e_fish:['Балиқ турини танланг','Baliq turini tanlang','Выберите вид рыбы','Choose a fish'],
 e_kg:['{f}: вазнини киритинг','{f}: vaznini kiriting','{f}: укажите вес','{f}: enter the weight'],
 e_ph:['Нотўғри рақам: 9 та рақам бўлиши керак','Noto‘g‘ri raqam: 9 ta raqam bo‘lishi kerak','Неверный номер: нужно 9 цифр','Wrong number: 9 digits needed'],
-e_name:['Балиқ номини ёзинг','Baliq nomini yozing','Напишите название рыбы','Enter the fish name'],
+e_name:['Номини ёзинг','Nomini yozing','Напишите название','Enter the name'],
 e_dup:['«{f}» рўйхатда бор','«{f}» ro‘yxatda bor','«{f}» уже есть в списке','“{f}” is already in the list'],
 e_store:['Сақланмади: телефон хотираси тўлган','Saqlanmadi: telefon xotirasi to‘lgan','Не сохранено: память телефона заполнена','Not saved: phone storage is full'],
 e_gone:['Мижоз бу буюртмани бекор қилган','Mijoz bu buyurtmani bekor qilgan','Клиент уже отменил этот заказ','The customer has already cancelled this order'],
@@ -45,8 +45,7 @@ del:['Ўчириш','O‘chirish','Удалить','Delete'],
 close:['Ёпиш','Yopish','Закрыть','Close'],
 no_:['Йўқ','Yo‘q','Нет','No'],
 set:['Созламалар','Sozlamalar','Настройки','Settings'],
-fishes:['Балиқ турлари','Baliq turlari','Виды рыбы','Fish list'],
-fish_h:['Ном фақат танланган тилда ўзгаради. Бошқа тилдагисини ёзиш учун юқорида тилни алмаштиринг.','Nom faqat tanlangan tilda o‘zgaradi. Boshqa tildagisini yozish uchun yuqorida tilni almashtiring.','Название меняется только на выбранном языке. Чтобы написать его на другом, переключите язык выше.','The name changes only in the selected language. To enter it in another one, switch the language above.'],
+fish_h:['Ном фақат танланган тилда ўзгаради. Бошқа тилдагисини ёзиш учун созламаларда тилни алмаштиринг.','Nom faqat tanlangan tilda o‘zgaradi. Boshqa tildagisini yozish uchun sozlamalarda tilni almashtiring.','Название меняется только на выбранном языке. Чтобы написать его на другом, переключите язык в настройках.','The name changes only in the selected language. To enter it in another one, switch the language in settings.'],
 ltr:['л','l','л','l'],
 left:['Қолди: {n}','Qoldi: {n}','Осталось {n}','{n} left'],
 out:['Тугади','Tugadi','Закончилось','Sold out'],
@@ -84,16 +83,22 @@ set_rdy:['Тайёр бўлиш вақтини белгилаш','Tayyor bo‘li
 rdy_at:['Тахминан {h} да тайёр','Taxminan {h} da tayyor','Готов примерно в {h}','Ready at about {h}'],
 rdy_in:['Тахминан {h} да тайёр, {n} дақиқадан кейин','Taxminan {h} da tayyor, {n} daqiqadan keyin','Готов примерно в {h}, через {n} мин','Ready at about {h}, in {n} min'],
 s_rdy:['№ {n} буюртманинг тайёр бўлиш вақти белгиланди','№ {n} buyurtmaning tayyor bo‘lish vaqti belgilandi','Время готовности заказа № {n} указано','Ready time of order No. {n} is set'],
+goods:['Маҳсулот','Mahsulot','Товар','Item'],
+iname:['Номи','Nomi','Название','Name'],
+nf:['Янги балиқ','Yangi baliq','Новая рыба','New fish'],
+nx:['Янги қўшимча','Yangi qo‘shimcha','Новое дополнение','New extra'],
+no_pr:['Нархи кўрсатилмаган','Narxi ko‘rsatilmagan','Цена не указана','No price set'],
+s_item:['Қўшилди: {f}. Энди нархини киритинг','Qo‘shildi: {f}. Endi narxini kiriting','Добавлено: {f}. Теперь укажите цену','Added: {f}. Now set the price'],
+s_idel:['Рўйхатдан ўчирилди: {f}','Ro‘yxatdan o‘chirildi: {f}','Удалено из списка: {f}','Removed from the list: {f}'],
 sum:['сўм','so‘m','сум','soum'],
 pcs:['дона','dona','шт','pcs'],
 extra:['Қўшимча','Qo‘shimcha','Дополнительно','Extras'],
-newx:['Янги қўшимча','Yangi qo‘shimcha','Новое дополнение','New extra'],
 price_kg:['1 кг нархи','1 kg narxi','Цена за 1 кг','Price per kg'],
 price_pc:['1 дона нархи','1 dona narxi','Цена за 1 шт','Price per piece'],
 cost:['Таннархи','Tannarxi','Себестоимость','Cost price'],
 cost_h:['Таннархни мижозлар кўрмайди. Кирим ёзилганда у ўзи ҳисобланади.','Tannarxni mijozlar ko‘rmaydi. Kirim yozilganda u o‘zi hisoblanadi.','Себестоимость клиенты не видят. При записи прихода она считается сама.','Customers do not see the cost price. It is calculated automatically when a delivery is recorded.'],
 nopr:['Нархи кўрсатилмаган: {f}','Narxi ko‘rsatilmagan: {f}','Цена не указана: {f}','No price set: {f}'],
-nocost:['Фойдани кўриш учун созламаларда таннархни киритинг: {f}','Foydani ko‘rish uchun sozlamalarda tannarxni kiriting: {f}','Чтобы видеть прибыль, укажите в настройках себестоимость: {f}','To see the profit, enter the cost price in settings: {f}'],
+nocost:['Фойдани кўриш учун омборда таннархни киритинг: {f}','Foydani ko‘rish uchun omborda tannarxni kiriting: {f}','Чтобы видеть прибыль, укажите на складе себестоимость: {f}','To see the profit, enter the cost price in stock: {f}'],
 e_cnt:['{f}: сонини киритинг','{f}: sonini kiriting','{f}: укажите количество','{f}: enter the quantity'],
 e_price:['Нархлар янгиланди. Суммани текшириб, қайта юборинг','Narxlar yangilandi. Summani tekshirib, qayta yuboring','Цены обновились. Проверьте сумму и отправьте ещё раз','Prices have changed. Check the total and send again'],
 cnt:['Сони','Soni','Количество','Quantity'],
@@ -111,7 +116,6 @@ r_fish:['Балиқ турлари бўйича','Baliq turlari bo‘yicha','П�
 r_day:['Кунлар бўйича','Kunlar bo‘yicha','По дням','By day'],
 r_ord:['буюртма: {n}','buyurtma: {n}','заказов: {n}','orders: {n}'],
 r_no:['Бу даврда берилган буюртма йўқ','Bu davrda berilgan buyurtma yo‘q','За это время выданных заказов нет','No orders were handed over in this period'],
-newf:['Янги балиқ номи','Yangi baliq nomi','Название новой рыбы','New fish name'],
 addf:['Қўшиш','Qo‘shish','Добавить','Add'],
 lang:['Тил','Til','Язык','Language'],
 ver:['Версия','Versiya','Версия','Version'],
@@ -204,7 +208,7 @@ const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].fi
 const digits=p=>(p||'').replace(/\D/g,'').slice(3);
 const full=d=>d?'+998 '+fph(d):'';
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join('');
-const ic={set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ic={go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
 
 const SB='https://tzxflegbfqqdbzdnhbnz.supabase.co/rest/v1/rpc/';
