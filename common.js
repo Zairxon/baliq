@@ -56,7 +56,6 @@ stock:['Омбор','Ombor','Склад','Stock'],
 s_low:['Тугаяпти','Tugayapti','Заканчивается','Running low'],
 m_in:['Кирим','Kirim','Приход','Delivery'],
 m_adj:['Қайта санаш','Qayta sanash','Пересчёт','Recount'],
-goods:['Маҳсулот','Mahsulot','Товар','Item'],
 q_in:['Қанча келтирилди','Qancha keltirildi','Сколько принесли','Quantity delivered'],
 q_adj:['Аслида қанча қолди','Aslida qancha qoldi','Сколько осталось на самом деле','Quantity actually left'],
 adj_h:['Ҳали берилмаган буюртмаларга ажратилганини ҳисобга олманг. Дастур бўйича қолдиқ: {n}','Hali berilmagan buyurtmalarga ajratilganini hisobga olmang. Dastur bo‘yicha qoldiq: {n}','Не считайте то, что отложено на ещё не выданные заказы. По программе осталось: {n}','Leave out what is set aside for orders not handed over yet. Left by the app: {n}'],
@@ -78,6 +77,13 @@ e_wait:['Аввал интернетга уланинг, қолдиқ янгил
 e_por:['Бу маҳсулотнинг кирими бор, ўлчов бирлигини ўзгартириб бўлмайди','Bu mahsulotning kirimi bor, o‘lchov birligini o‘zgartirib bo‘lmaydi','По этому товару уже есть приход, менять единицу нельзя','This item already has deliveries, its unit cannot be changed'],
 r_buy:['Харид қилинди','Xarid qilindi','Закуплено','Purchased'],
 r_loss:['Қайта санашда камайди','Qayta sanashda kamaydi','Списано при пересчёте','Written off at recount'],
+fish_b:['Балиқ','Baliq','Рыба','Fish'],
+q_rdy:['Буюртма неча дақиқада тайёр бўлади?','Buyurtma necha daqiqada tayyor bo‘ladi?','Через сколько минут будет готов заказ?','In how many minutes will the order be ready?'],
+mins:['дақ','daq','мин','min'],
+set_rdy:['Тайёр бўлиш вақтини белгилаш','Tayyor bo‘lish vaqtini belgilash','Указать время готовности','Set the ready time'],
+rdy_at:['Тахминан {h} да тайёр','Taxminan {h} da tayyor','Готов примерно в {h}','Ready at about {h}'],
+rdy_in:['Тахминан {h} да тайёр, {n} дақиқадан кейин','Taxminan {h} da tayyor, {n} daqiqadan keyin','Готов примерно в {h}, через {n} мин','Ready at about {h}, in {n} min'],
+s_rdy:['№ {n} буюртманинг тайёр бўлиш вақти белгиланди','№ {n} buyurtmaning tayyor bo‘lish vaqti belgilandi','Время готовности заказа № {n} указано','Ready time of order No. {n} is set'],
 sum:['сўм','so‘m','сум','soum'],
 pcs:['дона','dona','шт','pcs'],
 extra:['Қўшимча','Qo‘shimcha','Дополнительно','Extras'],
@@ -187,6 +193,9 @@ const cost1=(l,kg)=>price(l)===null?null:Math.round(price(l)*kg);
 const total=ls=>{let sum=0;const no=[];for(const l of ls){const s=cost1(l,l.kg);if(s===null)no.push(fname(fish(l.f)));else sum+=s}return{sum,no}};
 const priceOf=f=>typeof f.p==='number'?fm(f.p)+' / '+t(f.x?'pcs':'kg'):'';
 const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
+/* o.rdy: when the order should be ready; the text counts down by itself */
+const rdyTxt=r=>{const n=Math.round((r-Date.now())/6e4);return t(n>0?'rdy_in':'rdy_at',{h:hm(r),n})};
+setInterval(()=>document.querySelectorAll('[data-r]').forEach(e=>{e.textContent=rdyTxt(+e.dataset.r)}),1e4);
 const two=n=>String(n).padStart(2,'0');
 const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 const hm=ms=>{const d=new Date(ms);return two(d.getHours())+':'+two(d.getMinutes())};
@@ -218,6 +227,7 @@ const instHTML=()=>standalone?'':installEv?`<button class="btn full mt" data-a="
 const langsHTML=()=>`<div class="langs">${LANGS.map(([c,n])=>`<button class="${S.lang===c?'on':''}" data-a="lang" data-v="${c}">${n}</button>`).join('')}</div>`;
 const langBtn=()=>`<button class="lb" data-a="langs" aria-label="${t('lang')}">${LANGS[li()][2]}</button>`;
 const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><div>${langsHTML()}<button class="btn full" data-a="langs">${t('close')}</button></div></div>`
+  :ask&&ask.mins?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div><button class="btn full" data-a="no">${t('close')}</button></div></div>`
   :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn bad" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
 /* Order form: fish, weight, phone, name */
@@ -251,6 +261,7 @@ function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,
 const A={
  pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);if(A.picked)A.picked();render()},
  step:(v,e)=>{const l=D.lines[v],x=isX(l.f),n=toKg(l.kg)+ +e.dataset.d;l.kg=fkg(Math.min(999,Math.max(x?1:.5,x?Math.round(n):n)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg;reSum()},
+ mins:v=>{const f=ask.f;ask=null;f(+v)},
  langs:()=>{langOpen=!langOpen;render()},
  no:()=>{ask=null;render()},yes:()=>{const f=ask.f;ask=null;f()},
  upd:()=>{reloading=true;waiting.postMessage('update')},

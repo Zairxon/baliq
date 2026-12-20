@@ -1,6 +1,7 @@
 -- Stock. Run after schema.sql and push.sql; replaces some of their functions.
 -- Settings per item: p price, c cost of one sold unit, m remind at this stock, v litres in one piece (stock is then kept in litres).
 -- An item is tracked from its first delivery on; what is left is always derived: moves minus orders that are not cancelled.
+alter table public.baliq_orders add column rdy timestamptz; -- when the order should be ready, shown to the customer
 create table public.baliq_moves(
   id text primary key check (id ~ '^[a-z0-9]{6,24}$'),
   f text not null check (length(f)<=24),
@@ -96,13 +97,14 @@ begin
       continue when l is null or coalesce(o->>'id','') !~ '^[a-z0-9]{6,24}$' or coalesce(o->>'st','') not in ('open','done','del');
       if exists(select 1 from public.baliq_orders where id=o->>'id') then
         -- a cancelled order stays cancelled
-        update public.baliq_orders set st=o->>'st', lines=l, phone=public.baliq_phone(o->>'phone'), name=left(coalesce(o->>'name',''),60),
+        update public.baliq_orders set st=o->>'st', lines=l, phone=public.baliq_phone(o->>'phone'), name=left(coalesce(o->>'name',''),60), rdy=case when not o ? 'rdy' then rdy when jsonb_typeof(o->'rdy')='number' then to_timestamp((o->>'rdy')::numeric/1000) end,
           done=case when o->>'st'='done' then to_timestamp(coalesce((o->>'done')::numeric/1000,extract(epoch from now()))) end,
           rev=nextval('public.baliq_rev') where id=o->>'id' and st<>'del';
       else
-        insert into public.baliq_orders(id,no,st,src,lines,phone,name,at,done,rev) values(o->>'id',
+        insert into public.baliq_orders(id,no,st,src,lines,phone,name,at,rdy,done,rev) values(o->>'id',
           coalesce((o->>'no')::int,public.baliq_next_no()),o->>'st','desk',l,public.baliq_phone(o->>'phone'),left(coalesce(o->>'name',''),60),
           least(now(),to_timestamp(coalesce((o->>'at')::numeric/1000,extract(epoch from now())))),
+          case when jsonb_typeof(o->'rdy')='number' then to_timestamp((o->>'rdy')::numeric/1000) end,
           case when o->>'st'='done' then to_timestamp(coalesce((o->>'done')::numeric/1000,extract(epoch from now()))) end,nextval('public.baliq_rev'));
       end if;
     end loop;
@@ -124,7 +126,7 @@ begin
     'moves',coalesce((select jsonb_agg(jsonb_build_object('id',id,'f',f,'k',k,'q',q,'pr',pr,'c0',c0,'c1',c1,'st',st,'at',floor(extract(epoch from at)*1000)))
       from public.baliq_moves where rev>p_since and (p_since>0 or (st='ok' and at>now()-interval '60 days'))),'[]'),
     'orders',coalesce((select jsonb_agg(jsonb_build_object('id',id,'no',no,'st',st,'src',src,'lines',lines,'phone',phone,'name',name,
-        'at',floor(extract(epoch from at)*1000),'done',floor(extract(epoch from done)*1000)))
+        'at',floor(extract(epoch from at)*1000),'rdy',floor(extract(epoch from rdy)*1000),'done',floor(extract(epoch from done)*1000)))
       from public.baliq_orders where rev>p_since and (p_since>0 or (st<>'del' and (st in ('new','open') or at>now()-interval '60 days')))),'[]')) into res;
   return res;
 end $$;
@@ -137,7 +139,7 @@ language sql security definer set search_path='' stable as $$
     'stock',(select coalesce(jsonb_object_agg(key,value-'l'),'{}') from public.baliq_stock, jsonb_each(items)),
     'tel',c.tel,'orders',coalesce((select jsonb_agg(jsonb_build_object('id',id,'no',no,'st',st,
       'lines',(select jsonb_agg(v-'c'-'v' order by i) from jsonb_array_elements(lines) with ordinality q(v,i)),
-      'at',floor(extract(epoch from at)*1000)) order by at desc) from public.baliq_orders where src='app' and id=any(p_ids[1:30])),'[]'))
+      'rdy',floor(extract(epoch from rdy)*1000),'at',floor(extract(epoch from at)*1000)) order by at desc) from public.baliq_orders where src='app' and id=any(p_ids[1:30])),'[]'))
     from public.baliq_cfg c $$;
 
 create or replace function public.baliq_client_order(p_id text, p_lines jsonb, p_phone text, p_name text) returns jsonb

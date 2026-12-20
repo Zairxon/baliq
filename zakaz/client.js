@@ -13,10 +13,10 @@ async function pull(){if(busy)return;busy=true;const was=online;
   try{const r=await rpc('baliq_client_get',{p_ids:S.orders.map(o=>o.id)});online=true;
     const sig=JSON.stringify([S.fish,S.stock,S.tel,S.orders]);let say=null;
     S.fish=[...r.fish,...r.extra];S.tel=r.tel;S.stock=r.stock;
-    S.orders=S.orders.map(o=>{const n=r.orders.find(x=>x.id===o.id);if(n&&n.st!==o.st)say=n;return n||o});
+    S.orders=S.orders.map(o=>{const n=r.orders.find(x=>x.id===o.id);if(n&&(n.st!==o.st||n.st==='open'&&(n.rdy||0)!==(o.rdy||0)))say=n;return n||o});
     const gone=D.lines.some(l=>!fish(l.f)||fish(l.f).off);if(gone){D.lines=D.lines.filter(l=>fish(l.f)&&!fish(l.f).off);A.picked()}
     if(sig!==JSON.stringify([S.fish,S.stock,S.tel,S.orders])||!was){store();if(calm())render()}
-    if(say&&T['n_'+say.st]){toast(t('n_'+say.st,{n:say.no}),say.st==='del');beep()}}
+    if(say&&T['n_'+say.st]){toast(t('n_'+say.st,{n:say.no})+(say.st==='open'&&say.rdy?'. '+rdyTxt(say.rdy):''),say.st==='del');beep()}}
   catch(e){online=false;if(was&&calm())render()}finally{busy=false}}
 let last=0;
 setInterval(()=>{if(document.hidden)return;const act=S.orders.some(o=>o.st==='new'||o.st==='open');
@@ -24,7 +24,7 @@ setInterval(()=>{if(document.hidden)return;const act=S.orders.some(o=>o.st==='ne
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
 const telA=()=>S.tel?`<a class="btn full mt" href="tel:${esc(S.tel.replace(/ /g,''))}">${t('call')}: ${esc(S.tel)}</a>`:'';
-const mineHTML=()=>S.orders.length?S.orders.map(o=>`<article class="order"><div class="top"><b>№ ${o.no}</b><span>${dkey(o.at)!==dkey(Date.now())?dm(o.at)+' · ':''}${hm(o.at)}</span></div><span class="tag ${o.st}">${t('st_'+o.st)}</span>${linesHTML(o.lines)}${o.st==='new'?`<div class="acts"><button class="btn full" data-a="ccl" data-v="${o.id}">${t('ccl')}</button></div>`:''}</article>`).join('')+telA():`<p class="empty">${t('none_m')}</p>`;
+const mineHTML=()=>S.orders.length?S.orders.map(o=>`<article class="order"><div class="top"><b>№ ${o.no}</b><span>${dkey(o.at)!==dkey(Date.now())?dm(o.at)+' · ':''}${hm(o.at)}</span></div><span class="tag ${o.st}">${t('st_'+o.st)}</span>${o.st==='open'&&o.rdy?`<p class="when" data-r="${o.rdy}">${rdyTxt(o.rdy)}</p>`:''}${linesHTML(o.lines)}${o.st==='new'?`<div class="acts"><button class="btn full" data-a="ccl" data-v="${o.id}">${t('ccl')}</button></div>`:''}</article>`).join('')+telA():`<p class="empty">${t('none_m')}</p>`;
 const orderForm=()=>`<img class="hero" src="../logo.png" alt="Qumabad Baliq"><p class="empty" style="padding:0 0 16px">${t('take')}</p>
   ${S.fish.length?`<div class="body" style="padding:0;overflow:visible">${formBody('myphone','myname',true)}</div>`:`<p class="empty">${t('load')}</p>`}${telA()}${instHTML()}<p class="ver">${t('ver')} ${APP_VERSION}</p>`;
 function render(){const n=S.orders.filter(o=>o.st==='new'||o.st==='open').length;

@@ -86,6 +86,11 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .login{max-width:380px;margin:0 auto;padding:24px 20px}
 .login .btn{margin-top:14px}
 .qr{display:block;width:220px;height:220px;margin:0 auto 10px;border-radius:14px;border:1px solid var(--bd)}
+.rdy{margin-top:10px}
+.when{font-size:20px;font-weight:700;margin-top:8px;color:#135c38}
+.mins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mins button{min-height:56px;border-radius:13px;background:#fff;border:1.5px solid var(--bd);font-weight:700;font-size:17px}
+.mins button:active{background:var(--pri);border-color:var(--pri);color:#fff}
 .mt{margin-top:8px}.mb{margin-bottom:12px}
 .lowt{color:#a14a06}.kinds .on .lowt{color:#ffd9a8}.kinds button:disabled{opacity:.55}
 .rrow>span{flex:1}.rrow .btn.ic{width:44px;min-height:44px}
