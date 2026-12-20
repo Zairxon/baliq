@@ -188,3 +188,10 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 main .body>h2:first-child+.kinds button{min-height:56px;padding:8px 12px;font-size:16px}main .body>h2:first-child+.kinds small{font-size:13.5px}
 main .body>.kinds+.card.mt2{margin-top:18px}
 @media(max-width:350px){.ban{gap:9px;padding:8px 10px}.ban img{width:64px}.ban span b{font-size:16px}.ban i{width:40px;height:40px}}
+/* Numbers in fields are never larger than the text around them */
+.field input,.field span,.two .field input{font-size:14px}.card.mt2 .btn{font-size:14px;min-height:40px}
+.step .field input,.wline .field input{font-size:13px}.step .field span,.wline .field span{font-size:12px}
+.wline .step{width:176px}.wline .step .btn.ic{width:40px;min-height:38px;font-size:18px}.wline .field{min-height:38px}.wline .field input{height:35px}
+@media(max-width:350px){.wline .step{width:166px}.wline .step .btn.ic{width:38px}}
+@supports(-webkit-touch-callout:none){.field input,.step .field input,.wline .field input,.two .field input{font-size:16px}}
+.dlg .step+.acts{margin-top:12px}.dlg .step .btn.ic{font-size:18px}
