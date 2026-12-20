@@ -22,22 +22,16 @@ main{padding:10px 12px calc(84px + env(safe-area-inset-bottom))}
 h2.day{font-size:14px;color:var(--mut);margin:14px 2px 6px}
 .order{background:#fff;border-left:5px solid #8fa5ac;border-radius:12px;padding:6px 10px 7px 9px;margin-bottom:8px;box-shadow:var(--sh)}
 .order.open{border-color:var(--ok)}.order.del{border-color:var(--bad)}
-.top{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:13px;margin-bottom:0}
+.top{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:12.5px;margin-bottom:0}
 .top b{color:var(--fg)}
-.fish{display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.3;font-weight:700;margin-top:1px}
+.fish{display:flex;gap:8px;align-items:baseline;font-size:14px;line-height:1.3;font-weight:700;margin-top:1px}
 .fish span:first-child{flex:1;overflow-wrap:anywhere;min-width:0}
 .fish span+span{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.who{font-size:14px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;overflow-wrap:anywhere}
-.who a{color:var(--pri);font-weight:600;padding:5px 0;text-decoration:none;white-space:nowrap}
+.who{font-size:13px;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;overflow-wrap:anywhere}
+.who a{color:var(--pri);font-weight:600;padding:4px 0;text-decoration:none;white-space:nowrap}
 .acts{display:flex;gap:8px;margin-top:4px}
-.order .btn{min-height:40px;padding:5px 12px;font-size:15px}.order .btn.ic{width:42px;padding:0}.order .btn svg{width:21px;height:21px}
+.order .btn{min-height:38px;padding:4px 12px;font-size:14px}.order .btn.ic{width:42px;padding:0}.order .btn svg{width:21px;height:21px}
 .order .rdy{display:flex;align-items:center;gap:5px;background:#e3f3ea;color:#135c38;font-size:13px;padding:0 10px;white-space:nowrap}.order .btn.rdy svg{width:18px;height:18px}
-.goods{margin:1px 0 2px}.top>span:last-child{white-space:nowrap;font-size:14px}.nm{min-width:0;overflow-wrap:anywhere;color:var(--fg);font-size:14px}
-.goods span{display:inline-block;margin-right:12px;font-size:15px;font-weight:700}.goods .x{font-size:14px;font-weight:500}
-.order.done{padding:0 10px 0 9px;margin-bottom:6px}.order.done .foot{padding-bottom:7px}
-.fold{display:flex;gap:10px;width:100%;min-height:46px;padding:5px 0;text-align:left;font-size:14px;line-height:1.3}
-.fold>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.fold>span:last-child{text-align:right;white-space:nowrap}
-.fold small{display:block;font-size:13px;color:var(--mut)}.fold small span{display:inline-block;margin-right:10px}
 .order .ok{padding:5px 4px}
 .foot{display:flex;align-items:center;gap:8px;margin-top:4px}.foot .who{flex:1;min-width:0}.foot .acts{margin:0 0 0 auto}
 .btn{min-height:42px;padding:7px 14px;border-radius:10px;font-weight:700;background:var(--pri2);color:var(--pri)}
@@ -140,9 +134,9 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .lowt{color:#a14a06}.kinds .on .lowt{color:#ffd9a8}.kinds button:disabled{opacity:.55}
 .rrow>span{flex:1}.rrow .btn.ic{width:44px;min-height:44px}
 .two .btn{min-height:50px}
-.fish.x{font-size:14px;font-weight:500}
-.fish small{min-width:84px;text-align:right;white-space:nowrap;font-size:13px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
-.sum{display:flex;justify-content:space-between;gap:12px;margin-top:3px;padding-top:3px;border-top:1px solid #e3ecee;font-size:15px;font-weight:700}
+.fish.x{font-size:13px;font-weight:500}
+.fish small{min-width:78px;text-align:right;white-space:nowrap;font-size:12.5px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;gap:12px;margin-top:3px;padding-top:3px;border-top:1px solid #e3ecee;font-size:14px;font-weight:700}
 .sum b{white-space:nowrap}
 .nopr{color:var(--mut);font-size:13px;margin-top:1px}
 .kinds small{display:block;font-weight:500;font-size:13px;opacity:.85}

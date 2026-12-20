@@ -74,19 +74,13 @@ setInterval(()=>{const n=Date.now();if(!S.tok)return;
   if(n-lastSync>(document.hidden?15000:4000)){lastSync=n;sync()}
   if(n-lastBeep>10000&&S.orders.some(o=>o.st==='new')){lastBeep=n;beep()}},1000);
 
-/* Goods in one line; prices per item are in the opened card and in the form. */
-const goods=o=>o.lines.map(l=>`<span class="${isX(l.f)?'x':''}">${esc(fname(fish(l.f)))} ${fkg(l.kg)}\u00a0${unit(l.f)}</span>`).join('');
-const whoHTML=(o,tags='')=>o.phone||o.name||tags?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}${tags}</div>`:'';
+const whoHTML=o=>o.phone||o.name?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}</div>`:'';
 const btnIc=(a,o,l,k,c='')=>`<button class="btn ic ${c}" data-a="${a}" data-v="${o.id}" aria-label="${l}">${svg(k)}</button>`;
-let more=null; // the handed-over order that is unfolded
-function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new',r=total(o.lines),sum=r.no.length<o.lines.length?fm(r.sum):'',del=btnIc('del',o,t('del'),'del','del');
-  const tags=(o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:'')+(o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''),place=o.dlv&&(o.dlv.a||hasMap(o.dlv))?placeBtn(o.dlv,t('addr')):'';
-  if(o.st==='done'){const on=more===o.id;return`<article class="order done"><button class="fold" data-a="more" data-v="${o.id}" aria-expanded="${on}"><span><b>№ ${num(o)}</b> ${esc(o.name||o.phone)}<small>${on?'':goods(o)}</small></span><span><b>${sum}</b><small>${hm(o.at)}</small></span></button>
-    ${on?`${tags?`<p>${tags}</p>`:''}${linesHTML(o.lines)}${place}<div class="foot">${whoHTML(o)}<div class="acts">${btnIc('back',o,t('back'),'back')}${del}</div></div>`:''}</article>`}
-  return`<article class="order ${o.st}"><div class="top"><span class="nm"><b>№ ${num(o)}</b> ${esc(o.name)}</span><span>${sum?`<b>${sum}</b> · `:''}${old?dm(o.at)+' ':''}${hm(o.at)}</span></div>
-  <div class="goods">${goods(o)}</div>${r.no.length&&sum?`<p class="nopr">${esc(t('nopr',{f:r.no.join(', ')}))}</p>`:''}
-  ${whoHTML({phone:o.phone},tags)}${place}
-  <div class="acts">${nw?'':`<button class="btn rdy" data-a="rdy" data-v="${o.id}" aria-label="${t('set_rdy')}">${svg('clock')}${o.rdy?`<span data-r="${o.rdy}" data-short="1">${rdyShort(o.rdy)}</span>`:''}</button>`}<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button>${btnIc('edit',o,t('edit',{n:num(o)}),'pen')}${del}</div></article>`}
+function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new',dn=o.st==='done',del=btnIc('del',o,t('del'),'del','del');
+  return`<article class="order ${o.st}"><div class="top"><b>№ ${num(o)}${o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}${o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''}</b><span>${old&&!dn?dm(o.at)+' · ':''}${hm(o.at)}</span></div>
+  ${linesHTML(o.lines)}${o.dlv&&(o.dlv.a||hasMap(o.dlv))?placeBtn(o.dlv,t('addr')):''}
+  ${dn?`<div class="foot">${whoHTML(o)}<div class="acts">${btnIc('back',o,t('back'),'back')}${del}</div></div>`:`${whoHTML(o)}
+  <div class="acts">${nw?'':`<button class="btn rdy" data-a="rdy" data-v="${o.id}" aria-label="${t('set_rdy')}">${svg('clock')}${o.rdy?`<span data-r="${o.rdy}" data-short="1">${rdyShort(o.rdy)}</span>`:''}</button>`}<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button>${btnIc('edit',o,t('edit',{n:num(o)}),'pen')}${del}</div>`}</article>`}
 function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.set(l.f,(m.get(l.f)||0)+l.kg);
   return[...m].map(([f,k])=>`${esc(fname(fish(f)))} <b>${fkg(k)} ${unit(f)}</b>`).join(', ')}
 /* Report: handed-over orders by the day they were handed over. */
@@ -220,7 +214,6 @@ Object.assign(A,{
  mdel:v=>{const m=S.moves.find(x=>x.id===v);ask={m:t('q_mv',{f:fname(fish(m.f)),n:mvTxt(m)}),b:t('del'),f:()=>{delMove(v);toast(t('s_mdel',{f:fname(fish(m.f)),n:mvTxt(m)}))}};render()},
  addf:addFish,liq:v=>{I.n=$('#nx').value;I.l=!!v;render()},item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
- more:v=>{more=more===v?null:v;render()},
  accept:v=>askReady(v,'s_acc'),rdy:v=>askReady(v,'s_rdy'),
  atstep:v=>{const m=toMin(ask.at)??toMin(hm(Date.now())),x=(Math.round((m+ +v)/10)*10+1440)%1440;$('#at').value=ask.at=two(Math.floor(x/60))+':'+two(x%60)},
  atok:()=>{const at=atTime(ask.at);if(!at||at<=Date.now()){$('#at').focus();return toast(t(at?'e_past':'e_time'),1)}const f=ask.f;ask=null;f(at)},

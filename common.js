@@ -2,7 +2,7 @@
 /* Shared by the reception app (app.js) and the customer app (zakaz/client.js). */
 const LANGS=[['uzc','Ўзбекча','ЎЗ'],['uzl','O‘zbekcha','UZ'],['ru','Русский','RU'],['en','English','EN']];
 const T={
-desk:['Регистратура','Registratura','Регистратура','Reception'],
+desk:['Касса','Kassa','Касса','Cash desk'],
 open:['Буюртмалар','Buyurtmalar','Заказы','Orders'],
 done:['Берилган','Berilgan','Выданные','Handed over'],
 add:['Янги буюртма','Yangi buyurtma','Новый заказ','New order'],
@@ -119,7 +119,7 @@ d7:['7 кун','7 kun','7 дней','7 days'],
 d30:['30 кун','30 kun','30 дней','30 days'],
 r_n:['Берилган буюртмалар','Berilgan buyurtmalar','Выдано заказов','Orders handed over'],
 r_app:['Мижоз иловасидан','Mijoz ilovasidan','Из приложения клиента','From the customer app'],
-r_desk:['Регистратурада ёзилган','Registraturada yozilgan','Записано в регистратуре','Taken at reception'],
+r_desk:['Кассада ёзилган','Kassada yozilgan','Записано на кассе','Taken at the cash desk'],
 r_kg:['Жами балиқ','Jami baliq','Всего рыбы','Total fish'],
 r_fish:['Балиқ турлари бўйича','Baliq turlari bo‘yicha','По видам рыбы','By fish'],
 r_day:['Кунлар бўйича','Kunlar bo‘yicha','По дням','By day'],
