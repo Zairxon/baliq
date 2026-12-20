@@ -34,10 +34,11 @@ setInterval(()=>{if(document.hidden)return;const act=S.orders.some(o=>o.st==='ne
   if(Date.now()-last>(act||!online?5000:60000)){last=Date.now();pull()}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
-const telA=()=>S.tel?`<a class="callb" href="tel:${esc(S.tel.replace(/ /g,''))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg><span>${t('call')}<b>${esc(S.tel)}</b></span></a>`:'';
+const TELI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>';
+const telA=()=>S.tel?`<a class="callb" href="tel:${esc(S.tel.replace(/ /g,''))}">${TELI}<span>${t('call')}<b>${esc(S.tel)}</b></span></a>`:'';
 const placeA=()=>S.loc&&(S.loc.a||hasMap(S.loc))?placeBtn(S.loc,t('place')):'';
 const mineHTML=()=>S.orders.length?pushCard()+S.orders.map(o=>`<article class="order ${o.st}"><div class="top"><b>№ ${o.no} <span class="tag ${o.st}">${t('st_'+o.st)}</span>${o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''}</b><span>${dkey(o.at)!==dkey(Date.now())?dm(o.at)+' · ':''}${hm(o.at)}</span></div>${o.st==='open'&&o.rdy?`<p class="when" data-r="${o.rdy}">${rdyTxt(o.rdy)}</p>`:''}${linesHTML(o.lines)}${o.st==='new'?`<div class="acts"><button class="btn full" data-a="ccl" data-v="${o.id}">${t('ccl')}</button></div>`:''}</article>`).join('')+(active().some(o=>!o.dlv)?placeA():'')+(active().length?telA():''):`<p class="empty">${t('none_m')}</p>`;
-const orderForm=()=>`<div class="ban"><img src="../logo.png" alt="Qumabad Baliq"><div>${telA()}<b>${t('take')}</b></div></div>
+const orderForm=()=>`${S.tel?`<a class="ban" href="tel:${esc(S.tel.replace(/ /g,''))}" aria-label="${t('call')}: ${esc(S.tel)}">`:'<div class="ban">'}<img src="../logo.png" alt="Qumabad Baliq"><span>${S.tel?`<b>${esc(S.tel)}</b>`:''}${t('take')}</span>${S.tel?`<i>${TELI}</i></a>`:'</div>'}
   ${S.fish.length?`<div class="body" style="padding:0;overflow:visible">${formBody('myphone','myname',true)}</div>`:`<p class="empty">${t('load')}</p>`}${placeA()}${instHTML()}<p class="ver">${t('ver')} ${APP_VERSION}</p>`;
 function render(){const n=S.orders.filter(o=>o.st==='new'||o.st==='open').length;
   document.documentElement.lang=S.lang==='uzc'?'uz-Cyrl':S.lang==='uzl'?'uz':S.lang;

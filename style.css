@@ -183,8 +183,8 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .pms{position:absolute;z-index:1;right:10px;top:10px;font-size:14px;min-height:40px}
 .pm .save .total{margin:0 0 6px;text-align:center}.pm .leaflet-control-attribution{font-size:10px;color:var(--mut)}.pm .leaflet-control-attribution a{color:inherit}
 /* Customer form: the canteen's phone next to the logo, larger fish tiles */
-.ban>div{flex:1;min-width:0}.ban>div>b{display:block}.ban .callb{margin:0 0 8px;padding:5px 10px 5px 7px;min-height:46px;gap:9px;box-shadow:var(--sh);font-size:12px}
-.ban .callb svg{width:30px;height:30px;padding:6px}.ban .callb b{font-size:15px;white-space:nowrap}
+.ban{text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.3}.ban span{flex:1;min-width:0;color:var(--mut)}.ban span b{display:block;margin-bottom:3px;font-size:18px;color:var(--fg);white-space:nowrap}
+.ban i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;box-shadow:0 2px 6px #1d7a4c4d}.ban i svg{width:22px;height:22px}a.ban:active{transform:scale(.98)}
 main .body>h2:first-child+.kinds button{min-height:56px;padding:8px 12px;font-size:16px}main .body>h2:first-child+.kinds small{font-size:13.5px}
 main .body>.kinds+.card.mt2{margin-top:18px}
-@media(max-width:350px){.ban{gap:8px;padding:8px}.ban .callb svg{display:none}.ban .callb{padding-left:9px}}
+@media(max-width:350px){.ban{gap:9px;padding:8px 10px}.ban img{width:64px}.ban span b{font-size:16px}.ban i{width:40px;height:40px}}
