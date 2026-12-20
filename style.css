@@ -115,6 +115,7 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .rrow b small{text-align:right;font-weight:500}
 .per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .per button{min-height:40px;padding:2px;border-radius:10px;background:#fff;box-shadow:var(--sh);font-weight:600;font-size:14px}
+.per.two{grid-template-columns:1fr 1fr}
 .per .on{background:var(--pri);color:#fff}
 .rep{background:#fff;border-radius:12px;padding:2px 12px;box-shadow:var(--sh)}
 .rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0}
