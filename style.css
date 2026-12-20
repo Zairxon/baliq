@@ -97,6 +97,19 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .dlg{overflow:auto}
 .mins button{min-height:44px;border-radius:10px;background:#fff;border:1px solid #e3ecee;box-shadow:var(--sh);font-weight:700;font-size:15px}
 .mins button:active{background:var(--pri);border-color:var(--pri);color:#fff}
+.card{background:#fff;border-left:5px solid var(--c,#2a8c9c);border-radius:12px;box-shadow:var(--sh);padding:10px 12px 12px 10px;margin-bottom:10px}
+.card.mt2{margin-top:14px}
+.card>h2:first-child,.card>label:first-child{margin-top:0}
+.card .field{background:#f5f9fa}.card .field:focus-within{background:#fff}
+.card .total{margin:8px 0 0;font-size:13px}.card .frow{margin-bottom:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tile{background:#fff;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 15%,#fff),#fff 75%);border-left:5px solid var(--c);border-radius:12px;box-shadow:var(--sh);padding:7px 10px;min-width:0}
+.tile small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.tile b{font-size:17px;font-variant-numeric:tabular-nums}.main .tile b{font-size:19px}.tiles .tile.sm b{font-size:15px}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
+.bar{display:block;height:5px;border-radius:5px;background:#e8f0f2;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--c,#2a8c9c)}
+.go{--c:#2a8c9c}
 .mt{margin-top:8px}.mb{margin-bottom:12px}
 .lowt{color:#a14a06}.kinds .on .lowt{color:#ffd9a8}.kinds button:disabled{opacity:.55}
 .rrow>span{flex:1}.rrow .btn.ic{width:44px;min-height:44px}

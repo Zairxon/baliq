@@ -90,14 +90,18 @@ function repHTML(){const[a,b]=PER[per],from=dayAgo(a),to=dayAgo(b),os=S.orders.f
   const add=(m,k,kg,id,s)=>{const x=m.get(k)||{kg:0,s:0,ids:new Set()};x.kg+=kg;x.s+=s;x.ids.add(id);m.set(k,x)},F=new Map(),G=new Map(),noP=new Set(),noC=new Set();let rev=0,cost=0,kg=0;
   for(const o of os)for(const l of o.lines){const s=cost1(l,l.kg),c=price(l,'c'),x=isX(l.f);if(s===null)noP.add(l.f);if(c===null)noC.add(l.f);
     rev+=s||0;cost+=Math.round((c||0)*l.kg);if(!x)kg+=l.kg;add(F,l.f,l.kg,o.id,s||0);add(G,dkey(o.done),x?0:l.kg,o.id,s||0)}
-  const names=s=>esc([...s].map(f=>fname(fish(f))).join(', ')),line=(k,v,big)=>`<div class="rrow${big?' big':''}"><span>${t(k)}</span><b>${v}</b></div>`;
-  const row=(n,x,u)=>`<div class="rrow"><span>${n}<small>${t('r_ord',{n:x.ids.size})}</small></span><b>${fm(x.s)}<small>${fkg(x.kg)} ${u}</small></b></div>`,items=x=>[...F].filter(([f])=>isX(f)===x).sort((a,b)=>b[1].s-a[1].s||b[1].kg-a[1].kg).map(([f,v])=>row(esc(fname(fish(f))),v,unit(f))).join(''),app=os.filter(o=>o.src==='app').length,dd=k=>k.split('-').reverse().join('.');
+  const names=s=>esc([...s].map(f=>fname(fish(f))).join(', ')),ok=!noC.size&&!noP.size,prof=rev-cost-loss;
+  const tile=(k,v,c)=>`<div class="tile${String(v).length>13?' sm':''}" style="--c:${c}"><small>${t(k)}</small><b>${v}</b></div>`;
+  // the thin bar shows the share compared with the biggest row
+  const row=(n,x,u,c,max)=>`<div class="rrow go" ${c}><span>${n}<small>${t('r_ord',{n:x.ids.size})}</small><i class="bar"><i style="width:${max?Math.round((x.s||0)/max*100):0}%"></i></i></span><b>${fm(x.s)}<small>${fkg(x.kg)} ${u}</small></b></div>`;
+  const top=m=>Math.max(0,...m.map(x=>x[1].s)),items=x=>{const r=[...F].filter(([f])=>isX(f)===x).sort((a,b)=>b[1].s-a[1].s||b[1].kg-a[1].kg);return r.map(([f,v])=>row(esc(fname(fish(f))),v,unit(f),col(f),top(r))).join('')};
+  const app=os.filter(o=>o.src==='app').length,dd=k=>k.split('-').reverse().join('.'),gs=[...G].sort((x,y)=>x[0]<y[0]?1:-1);
   return`<div class="per">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" aria-pressed="${k===per}" data-a="per" data-v="${k}">${t(k==='d0'?'today':k)}</button>`).join('')}</div><p class="total">${from===to?dd(from):dd(from)+' – '+dd(to)}</p>${!os.length&&!mv.length?`<p class="empty">${t('r_no')}</p>`:`
   ${noP.size?`<p class="note">${t('nopr',{f:names(noP)})}</p>`:''}${noC.size?`<p class="note">${t('nocost',{f:names(noC)})}</p>`:''}
-  <section class="rep">${line('r_rev',fm(rev),1)}${noC.size||noP.size?'':line('cost',fm(cost))+(loss?line('r_loss',fm(loss)):'')+line('r_prof',fm(rev-cost-loss),1)}</section>
-  <section class="rep mt">${line('r_n',os.length)}${line('r_app',app)}${line('r_desk',os.length-app)}${line('r_kg',fkg(kg)+' '+t('kg'))}${line('r_buy',fm(buy))}</section>
+  <div class="tiles main">${tile('r_rev',fm(rev),HUE[1])}${ok?tile('r_prof',fm(prof),prof<0?HUE[3]:HUE[5])+tile('cost',fm(cost),HUE[2])+(loss?tile('r_loss',fm(loss),HUE[3]):''):''}${tile('r_buy',fm(buy),HUE[4])}</div>
+  <div class="tiles">${tile('r_n',os.length,HUE[0])}${tile('r_kg',fkg(kg)+' '+t('kg'),HUE[0])}${tile('r_app',app,HUE[7])}${tile('r_desk',os.length-app,HUE[7])}</div>
   ${items(false)?`<h2 class="day">${t('r_fish')}</h2><section class="rep">${items(false)}</section>`:''}${items(true)?`<h2 class="day">${t('extra')}</h2><section class="rep">${items(true)}</section>`:''}
-  ${from===to||!os.length?'':`<h2 class="day">${t('r_day')}</h2><section class="rep">${[...G].sort((x,y)=>x[0]<y[0]?1:-1).map(([k,x])=>row(dd(k),x,t('kg'))).join('')}</section>`}`}`}
+  ${from===to||!os.length?'':`<h2 class="day">${t('r_day')}</h2><section class="rep">${gs.map(([k,x])=>row(dd(k),x,t('kg'),'',top(gs))).join('')}</section>`}`}`}
 function listHTML(){
   if(tab==='rep')return repHTML();
   if(tab==='stock')return stockHTML();
@@ -116,7 +120,7 @@ let M=null;
 const num3=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return/^(\d+\.?\d*|\.\d+)$/.test(s)&&+s<100000?Math.round(+s*1000)/1000:null};
 const mSum=()=>{const q=num3(M.q),p=M.pr.replace(/\D/g,'');return M.k==='in'&&q&&p?' · '+fm(q*p):''};
 const mvHTML=()=>{const f=fish(M.f),its=S.fish.filter(x=>!x.off&&(M.k==='in'||stk(x.id)));return`<div class="sheet">${sheetHead(t('m_'+M.k))}<div class="body"><div class="in">${its.length?[false,true].map(e=>{const g=its.filter(x=>!!x.x===e);return!g.length?'':`<h2>${t(e?'extra':'fish_b')}</h2><div class="kinds">${g.map(x=>`<button class="${x.id===M.f?'on':''}" ${col(x.id)} aria-pressed="${x.id===M.f}" data-a="mf" data-v="${esc(x.id)}">${esc(fname(x))}${stk(x.id)?`<small>${t('left',{n:sq(x,stk(x.id).l)})}</small>`:''}</button>`).join('')}</div>`}).join(''):`<p class="total">${t('hist_0')}</p>`}
-  ${f?`<label for="mq">${t('q_'+M.k)}</label><div class="field"><input id="mq" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(M.q)}"><span>${su(f)}</span></div>${M.k==='in'?`<label for="mp">${t('buy',{u:su(f)})}</label><div class="field"><input id="mp" inputmode="numeric" autocomplete="off" value="${esc(M.pr)}"><span>${t('sum')}</span></div>`:`<p class="total mt">${t('adj_h',{n:sq(f,stk(f.id).l)})}</p>`}`:''}</div></div>
+  ${f?`<section class="card mt2" ${col(f.id)}><label for="mq">${t('q_'+M.k)}</label><div class="field"><input id="mq" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(M.q)}"><span>${su(f)}</span></div>${M.k==='in'?`<label for="mp">${t('buy',{u:su(f)})}</label><div class="field"><input id="mp" inputmode="numeric" autocomplete="off" value="${esc(M.pr)}"><span>${t('sum')}</span></div>`:`<p class="total mt">${t('adj_h',{n:sq(f,stk(f.id).l)})}</p>`}</section>`:''}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="msave">${t('save')}<span id="ms">${mSum()}</span></button></div></div></div>`};
 function saveMove(){const f=fish(M.f);if(!f)return toast(t('e_item'),1);
   const q=num3(M.q),s=stk(f.id),v=f.v||1,now=Date.now();let m;
@@ -136,20 +140,21 @@ const sheetHead=h=>`<header><div class="in"><h1>${h}</h1><button data-a="close" 
 const formHTML=()=>`<div class="sheet">${sheetHead(D.id?t('edit',{n:D.no}):t('add'))}<div class="body"><div class="in">${formBody('phone','name')}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="save">${t('save')}<span data-sum>${btnSum()}</span></button></div></div></div>`;
 const money=(f,k,n)=>`<label>${t(n)}<div class="field"><input data-m="${k}" data-v="${esc(f.id)}" inputmode="numeric" autocomplete="off" value="${typeof f[k]==='number'?grp(String(f[k])):''}"><span>${t('sum')}</span></div></label>`;
-const dec=(f,k,n)=>`<label>${n}<div class="field"><input data-q="${k}" data-v="${esc(f.id)}" inputmode="decimal" autocomplete="off" maxlength="8" value="${f[k]?fkg(f[k]):''}"></div></label>`;
+const dec=(f,k,n,u)=>`<label>${n}<div class="field"><input data-q="${k}" data-v="${esc(f.id)}" inputmode="decimal" autocomplete="off" maxlength="8" value="${f[k]?fkg(f[k]):''}"><span>${u}</span></div></label>`;
 /* I: the item opened from the stock, {id} or {x} for a new one. Every field is saved as soon as it is left. */
 let I=null;
 const itemHTML=()=>{const f=I.id&&fish(I.id),x=f?!!f.x:I.x,k=x?'nx':'nf';return`<div class="sheet">${sheetHead(t(f?'goods':k))}<div class="body"><div class="in">${f?`
-  <label for="inm">${t('iname')}</label><div class="frow"><div class="field"><input id="inm" data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div><p class="total">${t('fish_h')}</p>
-  <div class="two">${money(f,'p',x?'price_pc':'price_kg')}${money(f,'c','cost')}${dec(f,'m',t('lim',{u:su(f)}))}${f.v?dec(f,'v',t('por')):''}</div><p class="total mt">${f.v?t('por_h')+' ':''}${t('cost_h')}</p>`
-  :`<label for="${k}">${t('iname')}</label><div class="field"><input id="${k}" maxlength="40" autocomplete="off" value="${esc(I.n||'')}"></div>${x?`<h2>${t('kept')}</h2><div class="per two">${[0,1].map(l=>`<button class="${!!I.l===!!l?'on':''}" aria-pressed="${!!I.l===!!l}" data-a="liq" data-v="${l||''}">${t(l?'in_l':'in_p')}</button>`).join('')}</div>`:''}`}</div></div>
+  <section class="card" ${col(f.id)}><label for="inm">${t('iname')}</label><div class="frow"><div class="field"><input id="inm" data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div><p class="total">${t('fish_h')}</p></section>
+  <section class="card" style="--c:${HUE[5]}"><div class="two">${money(f,'p',x?'price_pc':'price_kg')}${money(f,'c','cost')}</div><p class="total">${t('cost_h')}</p></section>
+  <section class="card" style="--c:${HUE[2]}"><div class="two">${dec(f,'m',t('lim'),su(f))}${f.v?dec(f,'v',t('por'),t('ltr')):''}</div>${f.v?`<p class="total">${t('por_h')}</p>`:''}</section>`
+  :`<section class="card"><label for="${k}">${t('iname')}</label><div class="field"><input id="${k}" maxlength="40" autocomplete="off" value="${esc(I.n||'')}"></div>${x?`<h2>${t('kept')}</h2><div class="per two">${[0,1].map(l=>`<button class="${!!I.l===!!l?'on':''}" aria-pressed="${!!I.l===!!l}" data-a="liq" data-v="${l||''}">${t(l?'in_l':'in_p')}</button>`).join('')}</div>`:''}</section>`}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="${f?'close':'addf'}" data-v="${k}">${t(f?'save':'addf')}</button></div></div></div>`};
 const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><div class="in">
-  <h2>${t('lang')}</h2>${langsHTML()}
-  <h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}
-  <label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p>
-  <h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button>
-  <h2>${t('chp')}</h2><div class="field"><input id="p1" type="password" autocomplete="current-password" placeholder="${t('oldp')}" aria-label="${t('oldp')}"></div><div class="field mt"><input id="p2" type="password" autocomplete="new-password" placeholder="${t('newp')}" aria-label="${t('newp')}"></div><button class="btn full mt" data-a="chp">${t('chp')}</button>
+  <section class="card" style="--c:${HUE[0]}"><h2>${t('lang')}</h2>${langsHTML()}</section>
+  <section class="card" style="--c:${HUE[2]}"><h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}</section>
+  <section class="card" style="--c:${HUE[5]}"><label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p></section>
+  <section class="card" style="--c:${HUE[1]}"><h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button></section>
+  <section class="card" style="--c:${HUE[7]}"><h2>${t('chp')}</h2><div class="field"><input id="p1" type="password" autocomplete="current-password" placeholder="${t('oldp')}" aria-label="${t('oldp')}"></div><div class="field mt"><input id="p2" type="password" autocomplete="new-password" placeholder="${t('newp')}" aria-label="${t('newp')}"></div><button class="btn full mt" data-a="chp">${t('chp')}</button></section>
   ${instHTML()}<p class="ver">Qumabad Baliq · ${t('ver')} ${APP_VERSION}</p></div></div></div>`;
 const head=b=>`<header><div class="in"><img src="mark.png" alt=""><h1>Qumabad Baliq<small>${t('desk')}</small></h1>${b}</div></header>`;
 const loginHTML=()=>`${head(langBtn())}<div class="login">${updHTML()}<img class="hero" src="logo.png" alt="Qumabad Baliq"><label for="pw">${t('pass')}</label><div class="field"><input id="pw" type="password" autocomplete="current-password"></div><button class="btn pri full" data-a="login">${t('enter')}</button><p class="ver">${t('ver')} ${APP_VERSION}</p></div>`;

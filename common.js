@@ -59,7 +59,7 @@ q_in:['Қанча келтирилди','Qancha keltirildi','Сколько пр
 q_adj:['Аслида қанча қолди','Aslida qancha qoldi','Сколько осталось на самом деле','Quantity actually left'],
 adj_h:['Ҳали берилмаган буюртмаларга ажратилганини ҳисобга олманг. Дастур бўйича қолдиқ: {n}','Hali berilmagan buyurtmalarga ajratilganini hisobga olmang. Dastur bo‘yicha qoldiq: {n}','Не считайте то, что отложено на ещё не выданные заказы. По программе осталось: {n}','Leave out what is set aside for orders not handed over yet. Left by the app: {n}'],
 buy:['1 {u} учун харид нархи','1 {u} uchun xarid narxi','Цена закупки за 1 {u}','Purchase price per 1 {u}'],
-lim:['Эслатиш қолдиғи, {u}','Eslatish qoldig‘i, {u}','Напомнить при остатке, {u}','Remind when left, {u}'],
+lim:['Эслатиш қолдиғи','Eslatish qoldig‘i','Напомнить при остатке','Remind when left'],
 no_mv:['Кирим ҳали ёзилмаган','Kirim hali yozilmagan','Приход ещё не записан','No delivery recorded yet'],
 hist:['Кирим ва қайта санаш тарихи','Kirim va qayta sanash tarixi','История прихода и пересчёта','Deliveries and recounts'],
 hist_0:['Биринчи киримни ёзинг, шундан кейин қолдиқ ўзи ҳисобланади','Birinchi kirimni yozing, shundan keyin qoldiq o‘zi hisoblanadi','Запишите первый приход, дальше остаток считается сам','Record the first delivery and the stock will be counted from then on'],
@@ -259,8 +259,8 @@ const hasFish=()=>D.lines.some(l=>!isX(l.f));
 const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(false)}</div>
   ${hasFish()?`<h2>${t('weight')}</h2>`:''}${wlines(false)}
   ${(hasFish()||!xLater)&&kinds(true)?`<h2>${t('extra')}</h2><div class="kinds">${kinds(true)}</div>${wlines(true)}`:''}
-  <label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
-  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div>`;
+  <section class="card mt2"><label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
+  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>`;
 const phBad=()=>!!D.phone&&D.phone.length!==9;
 function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf').classList.toggle('err',b)}
 /* Returns the checked order, or null after showing what is wrong. */
