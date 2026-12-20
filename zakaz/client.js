@@ -5,17 +5,17 @@ let S={lang:/^ru/i.test(navigator.language)?'ru':'uzl',fish:[],tel:'',phone:'',n
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 let tab='order',online=true,sending=false,busy=false;
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const fresh=()=>{D={id:newId(),lines:[],phone:digits(S.phone),name:S.name}};
+const fresh=()=>{D={id:newId(),lines:[],phone:digits(S.phone),name:S.name,dlv:null}};
 fresh();
 const calm=()=>!ask&&!langOpen&&!/INPUT/.test(document.activeElement.tagName);
 
 async function pull(){if(busy)return;busy=true;const was=online;
   try{const r=await rpc('baliq_client_get',{p_ids:S.orders.map(o=>o.id)});online=true;
-    const sig=JSON.stringify([S.fish,S.stock,S.tel,S.orders]);let say=null;
-    S.fish=[...r.fish,...r.extra];S.tel=r.tel;S.stock=r.stock;
+    const sig=JSON.stringify([S.fish,S.stock,S.tel,S.orders,S.loc]);let say=null;
+    S.fish=[...r.fish,...r.extra];S.tel=r.tel;S.loc=r.loc;S.stock=r.stock;
     S.orders=S.orders.map(o=>{const n=r.orders.find(x=>x.id===o.id);if(n&&(n.st!==o.st||n.st==='open'&&(n.rdy||0)!==(o.rdy||0)))say=n;return n||o});
     const gone=D.lines.some(l=>!fish(l.f)||fish(l.f).off);if(gone){D.lines=D.lines.filter(l=>fish(l.f)&&!fish(l.f).off);A.picked()}
-    if(sig!==JSON.stringify([S.fish,S.stock,S.tel,S.orders])||!was){store();if(calm())render()}
+    if(sig!==JSON.stringify([S.fish,S.stock,S.tel,S.orders,S.loc])||!was){store();if(calm())render()}
     if(say&&T['n_'+say.st]){toast(t('n_'+say.st,{n:say.no})+(say.st==='open'&&say.rdy?'. '+rdyTxt(say.rdy):''),say.st==='del');beep()}}
   catch(e){online=false;if(was&&calm())render()}finally{busy=false}}
 /* Push about the customer's own active orders, also when the app is closed. */
@@ -35,9 +35,10 @@ setInterval(()=>{if(document.hidden)return;const act=S.orders.some(o=>o.st==='ne
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
 const telA=()=>S.tel?`<a class="callb" href="tel:${esc(S.tel.replace(/ /g,''))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg><span>${t('call')}<b>${esc(S.tel)}</b></span></a>`:'';
-const mineHTML=()=>S.orders.length?pushCard()+S.orders.map(o=>`<article class="order ${o.st}"><div class="top"><b>№ ${o.no} <span class="tag ${o.st}">${t('st_'+o.st)}</span></b><span>${dkey(o.at)!==dkey(Date.now())?dm(o.at)+' · ':''}${hm(o.at)}</span></div>${o.st==='open'&&o.rdy?`<p class="when" data-r="${o.rdy}">${rdyTxt(o.rdy)}</p>`:''}${linesHTML(o.lines)}${o.st==='new'?`<div class="acts"><button class="btn full" data-a="ccl" data-v="${o.id}">${t('ccl')}</button></div>`:''}</article>`).join('')+telA():`<p class="empty">${t('none_m')}</p>`;
+const placeA=()=>S.loc&&(S.loc.a||hasMap(S.loc))?placeBtn(S.loc,t('place')):'';
+const mineHTML=()=>S.orders.length?pushCard()+S.orders.map(o=>`<article class="order ${o.st}"><div class="top"><b>№ ${o.no} <span class="tag ${o.st}">${t('st_'+o.st)}</span>${o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''}</b><span>${dkey(o.at)!==dkey(Date.now())?dm(o.at)+' · ':''}${hm(o.at)}</span></div>${o.st==='open'&&o.rdy?`<p class="when" data-r="${o.rdy}">${rdyTxt(o.rdy)}</p>`:''}${linesHTML(o.lines)}${o.st==='new'?`<div class="acts"><button class="btn full" data-a="ccl" data-v="${o.id}">${t('ccl')}</button></div>`:''}</article>`).join('')+placeA()+telA():`<p class="empty">${t('none_m')}</p>`;
 const orderForm=()=>`<div class="ban"><img src="../logo.png" alt="Qumabad Baliq"><b>${t('take')}</b></div>
-  ${S.fish.length?`<div class="body" style="padding:0;overflow:visible">${formBody('myphone','myname',true)}</div>`:`<p class="empty">${t('load')}</p>`}${telA()}${instHTML()}<p class="ver">${t('ver')} ${APP_VERSION}</p>`;
+  ${S.fish.length?`<div class="body" style="padding:0;overflow:visible">${formBody('myphone','myname',true)}</div>`:`<p class="empty">${t('load')}</p>`}${placeA()}${telA()}${instHTML()}<p class="ver">${t('ver')} ${APP_VERSION}</p>`;
 function render(){const n=S.orders.filter(o=>o.st==='new'||o.st==='open').length;
   document.documentElement.lang=S.lang==='uzc'?'uz-Cyrl':S.lang==='uzl'?'uz':S.lang;
   $('#app').innerHTML=`<div ${ask||langOpen?'inert':''}><header><div class="in"><img src="../mark.png" alt=""><h1>Qumabad Baliq</h1>${langBtn()}</div></header><main class="in">
@@ -48,8 +49,8 @@ function render(){const n=S.orders.filter(o=>o.st==='new'||o.st==='open').length
 
 /* D.id stays the same until the order is accepted by the server, so a retry never makes a second order. */
 async function send(){if(sending)return;const v=checkForm(true);if(!v)return;sending=true;D.bad=false;render();let err='e_net';
-  try{const r=await rpc('baliq_client_order',{p_id:D.id,p_lines:v.lines,p_phone:v.phone,p_name:v.name});
-    if(!r.err){S.orders=[{id:D.id,no:r.no,st:'new',lines:v.lines,at:Date.now()},...S.orders].slice(0,30);S.phone=v.phone;S.name=v.name;store();fresh();tab='mine';err=null;toast(t('sent',{n:r.no}));scrollTo(0,0);pushOn(true)}
+  try{const r=await rpc('baliq_client_order',{p_id:D.id,p_lines:v.lines,p_phone:v.phone,p_name:v.name,p_dlv:v.dlv});
+    if(!r.err){S.orders=[{id:D.id,no:r.no,st:'new',dlv:!!v.dlv,lines:v.lines,at:Date.now()},...S.orders].slice(0,30);S.phone=v.phone;S.name=v.name;store();fresh();tab='mine';err=null;toast(t('sent',{n:r.no}));scrollTo(0,0);pushOn(true)}
     else err={many:'e_many',busy:'e_busy',fish:'e_off',price:'e_price',stock:'e_stock'}[r.err]||'e_net'}
   catch(e){}
   sending=false;render();if(err){toast(t(err),1);if(err==='e_off'||err==='e_price'||err==='e_stock')pull()}}

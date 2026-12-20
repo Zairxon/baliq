@@ -163,7 +163,27 @@ order:['Буюртма бериш','Buyurtma berish','Заказать','Order']
 mine:['Буюртмаларим','Buyurtmalarim','Мои заказы','My orders'],
 myphone:['Телефон рақамингиз','Telefon raqamingiz','Ваш номер телефона','Your phone number'],
 myname:['Исмингиз','Ismingiz','Ваше имя','Your name'],
-take:['Буюртма фақат олиб кетиш учун','Buyurtma faqat olib ketish uchun','Заказы только с собой','Takeaway orders only'],
+take:['Олиб кетиш ёки етказиб бериш','Olib ketish yoki yetkazib berish','Самовывоз или доставка','Takeaway or delivery'],
+how:['Қандай олинади','Qanday olinadi','Как получить','How to get it'],
+self_:['Олиб кетиш','Olib ketish','Самовывоз','Takeaway'],
+dlv:['Етказиб бериш','Yetkazib berish','Доставка','Delivery'],
+addr:['Манзил','Manzil','Адрес','Address'],
+addr_p:['Кўча, уй, мўлжал','Ko‘cha, uy, mo‘ljal','Улица, дом, ориентир','Street, house, landmark'],
+addr_d:['Манзил ёки харита ҳаволаси','Manzil yoki xarita havolasi','Адрес или ссылка на карту','Address or map link'],
+here:['Мен турган жойни юбориш','Men turgan joyni yuborish','Отправить моё местоположение','Send my location'],
+here_o:['Жойни белгилаш: мен ошхонадаман','Joyni belgilash: men oshxonadaman','Отметить место: я сейчас в столовой','Mark the place: I am at the canteen now'],
+geo_w:['Жой аниқланмоқда…','Joy aniqlanmoqda…','Определяем место…','Finding the place…'],
+geo_ok:['Жой харитада белгиланди','Joy xaritada belgilandi','Место отмечено на карте','Place marked on the map'],
+geo_del:['Белгини ўчириш','Belgini o‘chirish','Убрать отметку','Remove the mark'],
+dlv_h:['Етказиб бериш ва унинг нархини ошхона телефон орқали тасдиқлайди','Yetkazib berish va uning narxini oshxona telefon orqali tasdiqlaydi','Доставку и её цену столовая подтвердит по телефону','The canteen will confirm delivery and its price by phone'],
+e_addr:['Манзилни ёзинг ёки жойингизни юборинг','Manzilni yozing yoki joyingizni yuboring','Напишите адрес или отправьте местоположение','Write the address or send your location'],
+e_geo:['Жойни аниқлаб бўлмади. Телефонда жойлашувга рухсат беринг ёки манзилни ёзинг','Joyni aniqlab bo‘lmadi. Telefonda joylashuvga ruxsat bering yoki manzilni yozing','Не удалось определить место. Разрешите доступ к местоположению или напишите адрес','Could not find the place. Allow location access or write the address'],
+place:['Бизни қандай топиш мумкин','Bizni qanday topish mumkin','Как нас найти','How to find us'],
+on_map:['Харитада очиш','Xaritada ochish','Открыть на карте','Open on the map'],
+q_map:['Йўлни қайси харитада очамиз?','Yo‘lni qaysi xaritada ochamiz?','В какой карте открыть маршрут?','Which map should show the route?'],
+loc:['Ошхона манзили (мижозларга кўринади)','Oshxona manzili (mijozlarga ko‘rinadi)','Где находится столовая (видно клиентам)','Where the canteen is (shown to customers)'],
+loc_0:['Ҳали белгиланмаган: мижозлар йўлни кўрмайди','Hali belgilanmagan: mijozlar yo‘lni ko‘rmaydi','Пока не отмечено: клиенты не видят маршрут','Not marked yet: customers do not see the route'],
+s_loc:['Ошхона манзили сақланди','Oshxona manzili saqlandi','Место столовой сохранено','Canteen place saved'],
 sending:['Юборилмоқда…','Yuborilmoqda…','Отправляем…','Sending…'],
 sent:['{n}-буюртма юборилди','{n}-buyurtma yuborildi','Заказ № {n} отправлен','Order No. {n} sent'],
 st_new:['Юборилди, тасдиқ кутилмоқда','Yuborildi, tasdiq kutilmoqda','Отправлен, ждёт подтверждения','Sent, awaiting confirmation'],
@@ -211,7 +231,8 @@ const priceOf=f=>typeof f.p==='number'?fm(f.p)+' / '+t(f.x?'pcs':'kg'):'';
 const toKg=s=>{s=String(s).trim().replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?Math.round(+s*1000)/1000:0;return n>0&&n<1000?n:0};
 /* o.rdy: when the order should be ready; the text counts down by itself */
 const rdyTxt=r=>{const n=Math.round((r-Date.now())/6e4);return t(n>0&&n<=90?'rdy_in':'rdy_at',{h:hm(r),n})};
-setInterval(()=>document.querySelectorAll('[data-r]').forEach(e=>{e.textContent=rdyTxt(+e.dataset.r)}),1e4);
+const rdyShort=r=>{const n=Math.round((r-Date.now())/6e4);return hm(r)+(n>0&&n<=90?` · ${n} ${t('mins')}`:'')};
+setInterval(()=>document.querySelectorAll('[data-r]').forEach(e=>{e.textContent=(e.dataset.short?rdyShort:rdyTxt)(+e.dataset.r)}),1e4);
 const two=n=>String(n).padStart(2,'0');
 const dkey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
 const hm=ms=>{const d=new Date(ms);return two(d.getHours())+':'+two(d.getMinutes())};
@@ -220,7 +241,7 @@ const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].fi
 const digits=p=>(p||'').replace(/\D/g,'').slice(3);
 const full=d=>d?'+998 '+fph(d):'';
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join('');
-const ic={go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ic={clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
 
 const SB='https://tzxflegbfqqdbzdnhbnz.supabase.co/rest/v1/rpc/';
@@ -237,12 +258,29 @@ addEventListener('pointerdown',()=>{try{audio=audio||new AudioContext();if(audio
 
 const linesHTML=ls=>{const{sum,no}=total(ls),pr=no.length<ls.length;return ls.map(l=>{const s=cost1(l,l.kg);return`<div class="fish${isX(l.f)?' x':''}"><span>${esc(fname(fish(l.f)))}</span><span>${fkg(l.kg)} ${unit(l.f)}</span>${pr?`<small>${s===null?'—':fm(s)}</small>`:''}</div>`}).join('')+
   (pr?`<div class="sum"><span>${t('total')}</span><b>${fm(sum)}</b></div>${no.length?`<p class="nopr">${esc(t('nopr',{f:no.join(', ')}))}</p>`:''}`:'')};
+/* A place: {a: address text, lat, lng}. Links and coordinates pasted into the text become a point. */
+const URLRE=/https?:\/\/\S+/i;
+function toPlace(p){if(!p)return null;let a=p.a.trim(),{lat,lng}=p;const u=(a.match(URLRE)||[''])[0];let s=u||a;try{s=decodeURIComponent(s)}catch(e){}
+  // in Uzbekistan latitude is 37-46 and longitude 55-74, so the order of the two numbers does not matter
+  const place=/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(s),m=place||[...s.matchAll(/(\d{2}\.\d{2,})\s*[,; ]\s*(\d{2}\.\d{2,})/g)].pop();
+  if(m){const[x,y]=[+m[1],+m[2]].sort((x,y)=>x-y);if(x>=37&&x<=46&&y>=55&&y<=74){lat=x;lng=y;a=a.replace(u||m[0],'').trim()}}
+  return{a,...(typeof lat==='number'?{lat,lng}:{})}}
+const hasMap=p=>!!p&&(typeof p.lat==='number'||URLRE.test(p.a));
+const addrTxt=p=>p.a.replace(URLRE,'').trim();
+const placeBtn=(p,title)=>{const b=`${svg('pin')}<span>${title}<b>${esc(addrTxt(p)||(hasMap(p)?t('on_map'):'—'))}</b></span>`;
+  return hasMap(p)?`<button class="callb pin" data-a="map" data-v="${esc(JSON.stringify(p))}">${b}${svg('go')}</button>`:`<div class="callb pin">${b}</div>`};
+let geoBusy=false;
+async function whereAmI(){if(geoBusy)return null;geoBusy=true;render();
+  try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+    return{lat:Math.round(p.coords.latitude*1e6)/1e6,lng:Math.round(p.coords.longitude*1e6)/1e6}}
+  catch(e){toast(t('e_geo'),1);return null}finally{geoBusy=false;render()}}
 const updHTML=()=>waiting?`<div class="upd"><span>${t('upd')}</span><button class="btn pri" data-a="upd">${t('updb')}</button></div>`:'';
 const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 const instHTML=()=>standalone?'':installEv?`<button class="btn full mt" data-a="inst">${t('inst')}</button>`:/iPhone|iPad/.test(navigator.userAgent)?`<p class="ver">${t('ios')}</p>`:'';
 const langsHTML=()=>`<div class="langs">${LANGS.map(([c,n])=>`<button class="${S.lang===c?'on':''}" data-a="lang" data-v="${c}">${n}</button>`).join('')}</div>`;
 const langBtn=()=>`<button class="lb" data-a="langs" aria-label="${t('lang')}">${LANGS[li()][2]}</button>`;
 const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><div>${langsHTML()}<button class="btn full" data-a="langs">${t('close')}</button></div></div>`
+  :ask&&ask.map?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${t('q_map')}</p><div class="two mb"><a class="btn pri" target="_blank" rel="noopener" href="https://yandex.uz/maps/?rtext=~${ask.map.lat},${ask.map.lng}&rtt=auto">Yandex</a><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ask.map.lat},${ask.map.lng}">Google</a></div><button class="btn full" data-a="no">${t('close')}</button></div></div>`
   :ask&&ask.mins?`<div class="dlg" role="dialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="mins">${[10,15,20,25,30,40,50,60,90].map(n=>`<button data-a="mins" data-v="${n}">${n} ${t('mins')}</button>`).join('')}</div>
     <label for="at">${t('by_time')}</label><div class="step"><button class="btn ic" data-a="atstep" data-v="-10" aria-label="${t('less')}">−</button><div class="field"><input id="at" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="18:30" value="${esc(ask.at)}"></div><button class="btn ic" data-a="atstep" data-v="10" aria-label="${t('more')}">+</button></div>
     <div class="acts"><button class="btn" data-a="no">${t('close')}</button><button class="btn pri" data-a="atok">${t('save')}</button></div></div></div>`
@@ -260,7 +298,10 @@ const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(
   ${hasFish()?`<h2>${t('weight')}</h2>`:''}${wlines(false)}
   ${(hasFish()||!xLater)&&kinds(true)?`<h2>${t('extra')}</h2><div class="kinds">${kinds(true)}</div>${wlines(true)}`:''}
   <section class="card mt2"><label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
-  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>`;
+  <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>${dlvHTML()}`;
+const dlvHTML=()=>`<section class="card mt2" style="--c:${HUE[4]}"><h2>${t('how')}</h2><div class="per two">${['self_','dlv'].map(k=>`<button class="${(k==='dlv')===!!D.dlv?'on':''}" aria-pressed="${(k==='dlv')===!!D.dlv}" data-a="dlv" data-v="${k==='dlv'?1:''}">${t(k)}</button>`).join('')}</div>
+  ${D.dlv?`<label for="ad">${t(S.tok?'addr_d':'addr')}</label><div class="field"><input id="ad" data-i="addr" autocomplete="off" maxlength="300" placeholder="${t('addr_p')}" value="${esc(D.dlv.a)}"></div>
+  ${typeof D.dlv.lat==='number'?`<div class="mark">${svg('pin')}<span>${t('geo_ok')}</span><button class="btn ic" data-a="geodel" aria-label="${t('geo_del')}">${svg('x')}</button></div>`:S.tok?'':`<button class="btn full mt geo" data-a="geo" ${geoBusy?'disabled':''}>${svg('pin')}${t(geoBusy?'geo_w':'here')}</button>`}${S.tok?'':`<p class="total">${t('dlv_h')}</p>`}`:''}</section>`;
 const phBad=()=>!!D.phone&&D.phone.length!==9;
 function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf').classList.toggle('err',b)}
 /* Returns the checked order, or null after showing what is wrong. */
@@ -269,7 +310,8 @@ function checkForm(needPhone){
   for(const[i,l]of D.lines.entries())if(!qty(l)){toast(t(isX(l.f)?'e_cnt':'e_kg',{f:fname(fish(l.f))}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}
   if(needPhone)for(const[i,l]of D.lines.entries()){const s=stk(l.f);if(s&&qty(l)>s.n){toast(s.n<=0?fname(fish(l.f))+': '+t('out').toLowerCase():t('e_left',{f:fname(fish(l.f)),n:fkg(s.n)+' '+unit(l.f)}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}}
   if(phBad()||needPhone&&!D.phone){phMark(true);$('#ph').focus();toast(t('e_ph'),1);return null}
-  return{lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')}),...(price(l,'v')===null?{}:{v:price(l,'v')})})),phone:full(D.phone),name:cap(D.name.trim())}}
+  const dlv=toPlace(D.dlv);if(needPhone&&dlv&&!dlv.a&&!hasMap(dlv)){$('#ad').focus();toast(t('e_addr'),1);return null}
+  return{dlv,lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')}),...(price(l,'v')===null?{}:{v:price(l,'v')})})),phone:full(D.phone),name:cap(D.name.trim())}}
 
 /* Keep "99 999 99 99" while typing or pasting; returns the digits. */
 function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,d=el.value.replace(/\D/g,''),p=0;
@@ -279,6 +321,9 @@ function phoneInput(el){let n=el.value.slice(0,el.selectionStart).replace(/\D/g,
 const A={
  pick:v=>{const i=D.lines.findIndex(l=>l.f===v);if(i<0)D.lines.push({f:v,kg:'1'});else D.lines.splice(i,1);if(A.picked)A.picked();render()},
  step:(v,e)=>{const l=D.lines[v],x=isX(l.f),n=toKg(l.kg)+ +e.dataset.d;l.kg=fkg(Math.min(999,Math.max(x?1:.5,x?Math.round(n):n)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg;reSum()},
+ dlv:v=>{D.dlv=v?D.dlv||{a:''}:null;render()},geodel:()=>{delete D.dlv.lat;delete D.dlv.lng;render()},
+ geo:async()=>{const d=D,p=await whereAmI();if(p&&d.dlv){Object.assign(d.dlv,p);render()}},
+ map:v=>{const p=JSON.parse(v);if(typeof p.lat==='number'){ask={map:p};render()}else open(p.a.match(URLRE)[0],'_blank','noopener')},
  mins:v=>{const f=ask.f;ask=null;f(Date.now()+v*6e4)},
  langs:()=>{langOpen=!langOpen;render()},
  no:()=>{ask=null;render()},yes:()=>{const f=ask.f;ask=null;f()},
@@ -287,7 +332,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('input',e=>{const el=e.target,k=el.dataset.i;if(!k||!D)return;
   if(k==='kg'){D.lines[el.dataset.v].kg=el.value;reSum()}
-  if(k==='name')D.name=el.value;
+  if(k==='name')D.name=el.value;if(k==='addr'&&D.dlv)D.dlv.a=el.value;
   if(k==='phone'){D.phone=phoneInput(el);if(D.bad||D.phone.length>9)phMark()}});
 document.addEventListener('focusin',e=>{if(e.target.dataset.i==='kg')e.target.select()});
 document.addEventListener('focusout',e=>{if(e.target.dataset.i==='phone'&&D&&$('#phe'))phMark()});

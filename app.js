@@ -23,7 +23,7 @@ const calm=()=>!sheet&&!ask&&!langOpen&&S.tok;
 
 async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
   const ids=Object.keys(S.dirty).slice(0,200),sent=ids.map(i=>S.dirty[i]),cfg=S.cfgDirty,tok=S.tok,was=online,mids=Object.keys(S.mdirty).slice(0,200),msent=mids.map(i=>S.mdirty[i]);
-  try{const r=await rpc('baliq_sync',{p_token:tok,p_orders:ids.map(i=>S.orders.find(o=>o.id===i)).filter(Boolean),p_cfg:cfg?{fish:S.fish,tel:S.tel}:null,p_since:S.rev,p_moves:mids.map(i=>S.moves.find(m=>m.id===i)).filter(Boolean)});
+  try{const r=await rpc('baliq_sync',{p_token:tok,p_orders:ids.map(i=>S.orders.find(o=>o.id===i)).filter(Boolean),p_cfg:cfg?{fish:S.fish,tel:S.tel,...(S.loc===undefined?{}:{loc:S.loc})}:null,p_since:S.rev,p_moves:mids.map(i=>S.moves.find(m=>m.id===i)).filter(Boolean)});
     online=true;
     if(r.err==='auth'){S.tok=null;sheet=D=ask=null;store();render();return}
     if(r.err)throw Error(r.err);
@@ -31,7 +31,7 @@ async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
     mids.forEach((i,k)=>{if(S.mdirty[i]===msent[k])delete S.mdirty[i]});
     for(const m of r.moves)if(!S.mdirty[m.id]){const i=S.moves.findIndex(x=>x.id===m.id);if(m.st==='del'){if(i>=0)S.moves.splice(i,1)}else if(i>=0)S.moves[i]=m;else S.moves.push(m)}
     if(r.stock)S.stock=r.stock;
-    if(r.cfg&&!S.cfgDirty){S.fish=r.cfg.fish;S.tel=r.cfg.tel}
+    if(r.cfg&&!S.cfgDirty){S.fish=r.cfg.fish;S.tel=r.cfg.tel;S.loc=r.cfg.loc}
     let news=null,gone=null;const first=!S.rev;
     for(const o of r.orders){const i=S.orders.findIndex(x=>x.id===o.id),old=S.orders[i];
       if(S.dirty[o.id]){old.no=o.no;if(o.st!=='del')continue;delete S.dirty[o.id]}
@@ -74,12 +74,19 @@ setInterval(()=>{const n=Date.now();if(!S.tok)return;
   if(n-lastSync>(document.hidden?15000:4000)){lastSync=n;sync()}
   if(n-lastBeep>10000&&S.orders.some(o=>o.st==='new')){lastBeep=n;beep()}},1000);
 
-function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new';
-  return`<article class="order ${o.st}"><div class="top"><b>№ ${num(o)}${o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:''}</b><span>${old&&o.st!=='done'?dm(o.at)+' · ':''}${hm(o.at)}</span></div>
-  ${linesHTML(o.lines)}
-  ${o.st==='done'?'<div class="foot">':''}${o.phone||o.name?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}</div>`:''}
-  ${o.st==='open'?`<button class="btn full rdy" data-a="rdy" data-v="${o.id}">${o.rdy?`<span data-r="${o.rdy}">${rdyTxt(o.rdy)}</span>`:t('set_rdy')}</button>`:''}
-  <div class="acts">${o.st==='done'?`<button class="btn ic" data-a="back" data-v="${o.id}" aria-label="${t('back')}">${svg('back')}</button>`:`<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button><button class="btn ic" data-a="edit" data-v="${o.id}" aria-label="${t('edit',{n:num(o)})}">${svg('pen')}</button>`}<button class="btn ic del" data-a="del" data-v="${o.id}" aria-label="${t('del')}">${svg('del')}</button></div>${o.st==='done'?'</div>':''}</article>`}
+/* Goods in one line; prices per item are in the opened card and in the form. */
+const goods=o=>o.lines.map(l=>`<span class="${isX(l.f)?'x':''}">${esc(fname(fish(l.f)))} ${fkg(l.kg)}\u00a0${unit(l.f)}</span>`).join('');
+const whoHTML=(o,tags='')=>o.phone||o.name||tags?`<div class="who">${o.phone?`<a href="tel:${esc(o.phone.replace(/ /g,''))}">${esc(o.phone)}</a>`:''}${o.name?`<span>${esc(o.name)}</span>`:''}${tags}</div>`:'';
+const btnIc=(a,o,l,k,c='')=>`<button class="btn ic ${c}" data-a="${a}" data-v="${o.id}" aria-label="${l}">${svg(k)}</button>`;
+let more=null; // the handed-over order that is unfolded
+function orderHTML(o){const old=dkey(o.at)!==dkey(Date.now()),nw=o.st==='new',r=total(o.lines),sum=r.no.length<o.lines.length?fm(r.sum):'',del=btnIc('del',o,t('del'),'del','del');
+  const tags=(o.src==='app'?` <span class="tag ${nw?'new':''}">${t('fromapp')}</span>`:'')+(o.dlv?` <span class="tag dlv">${t('dlv')}</span>`:''),place=o.dlv&&(o.dlv.a||hasMap(o.dlv))?placeBtn(o.dlv,t('addr')):'';
+  if(o.st==='done'){const on=more===o.id;return`<article class="order done"><button class="fold" data-a="more" data-v="${o.id}" aria-expanded="${on}"><span><b>№ ${num(o)}</b> ${esc(o.name||o.phone)}<small>${on?'':goods(o)}</small></span><span><b>${sum}</b><small>${hm(o.at)}</small></span></button>
+    ${on?`${tags?`<p>${tags}</p>`:''}${linesHTML(o.lines)}${place}<div class="foot">${whoHTML(o)}<div class="acts">${btnIc('back',o,t('back'),'back')}${del}</div></div>`:''}</article>`}
+  return`<article class="order ${o.st}"><div class="top"><span class="nm"><b>№ ${num(o)}</b> ${esc(o.name)}</span><span>${sum?`<b>${sum}</b> · `:''}${old?dm(o.at)+' ':''}${hm(o.at)}</span></div>
+  <div class="goods">${goods(o)}</div>${r.no.length&&sum?`<p class="nopr">${esc(t('nopr',{f:r.no.join(', ')}))}</p>`:''}
+  ${whoHTML({phone:o.phone},tags)}${place}
+  <div class="acts">${nw?'':`<button class="btn rdy" data-a="rdy" data-v="${o.id}" aria-label="${t('set_rdy')}">${svg('clock')}${o.rdy?`<span data-r="${o.rdy}" data-short="1">${rdyShort(o.rdy)}</span>`:''}</button>`}<button class="btn ${nw?'pri full':'ok'}" data-a="${nw?'accept':'give'}" data-v="${o.id}">${t(nw?'accept':'give')}</button>${btnIc('edit',o,t('edit',{n:num(o)}),'pen')}${del}</div></article>`}
 function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.set(l.f,(m.get(l.f)||0)+l.kg);
   return[...m].map(([f,k])=>`${esc(fname(fish(f)))} <b>${fkg(k)} ${unit(f)}</b>`).join(', ')}
 /* Report: handed-over orders by the day they were handed over. */
@@ -153,6 +160,8 @@ const setHTML=()=>`<div class="sheet">${sheetHead(t('set'))}<div class="body"><d
   <section class="card" style="--c:${HUE[0]}"><h2>${t('lang')}</h2>${langsHTML()}</section>
   <section class="card" style="--c:${HUE[2]}"><h2>${t('sig')}</h2><p class="total">${t('sig_'+pushState())}</p>${pushState()==='ok'?`<button class="btn full" data-a="ptest">${t('sig_test')}</button>`:pushState()==='ask'?`<button class="btn pri full" data-a="push">${t('sig_on')}</button>`:''}</section>
   <section class="card" style="--c:${HUE[5]}"><label for="tel">${t('tel')}</label><div class="frow"><div class="field" id="telf"><span>+998</span><input id="tel" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(digits(S.tel))}"></div><button class="btn pri" data-a="savetel">${t('save')}</button></div><p class="err-t" id="tele" hidden>${t('e_ph')}</p></section>
+  <section class="card" style="--c:${HUE[4]}"><label for="la">${t('loc')}</label><div class="frow"><div class="field"><input id="la" autocomplete="off" maxlength="300" placeholder="${t('addr_d')}" value="${esc(S.loc?S.loc.a:'')}"></div><button class="btn pri" data-a="saveloc">${t('save')}</button></div>
+  ${hasMap(S.loc)?`<div class="mark"><button class="btn full geo" data-a="map" data-v="${esc(JSON.stringify(S.loc))}" aria-label="${t('on_map')}">${t('geo_ok')}${svg('go')}</button><button class="btn ic del" data-a="delloc" aria-label="${t('geo_del')}">${svg('del')}</button></div>`:`<p class="total">${t('loc_0')}</p>`}<button class="btn full mt geo" data-a="markloc" ${geoBusy?'disabled':''}>${svg('pin')}${t(geoBusy?'geo_w':'here_o')}</button></section>
   <section class="card" style="--c:${HUE[1]}"><h2>${t('link')}</h2><img class="qr" src="qr.svg" alt="QR"><button class="btn full" data-a="copy">${t('copy')}</button></section>
   <section class="card" style="--c:${HUE[7]}"><h2>${t('chp')}</h2><div class="field"><input id="p1" type="password" autocomplete="current-password" placeholder="${t('oldp')}" aria-label="${t('oldp')}"></div><div class="field mt"><input id="p2" type="password" autocomplete="new-password" placeholder="${t('newp')}" aria-label="${t('newp')}"></div><button class="btn full mt" data-a="chp">${t('chp')}</button></section>
   ${instHTML()}<p class="ver">Qumabad Baliq · ${t('ver')} ${APP_VERSION}</p></div></div></div>`;
@@ -168,14 +177,14 @@ function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st
   const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark()}
 
 /* The phone's Back button closes the open window instead of leaving the app. */
-const snap=()=>JSON.stringify([D.lines,D.phone,D.name]);
+const snap=()=>JSON.stringify([D.lines,D.phone,D.name,D.dlv]);
 function openSheet(k){sheet=k;if(!history.state)history.pushState(1,'');render()}
 function shut(){document.activeElement.blur(); // saves a price or name that is still being typed
   sheet=D=M=I=ask=null;if(history.state)history.back();render()}
 function tryClose(){if(sheet==='form'&&snap()!==D.was){ask={m:t('q_close'),b:t('close'),f:shut};render()}else shut()}
 addEventListener('popstate',()=>{if(!sheet)return;history.pushState(1,'');if(ask){ask=null;render()}else tryClose()});
 
-function openForm(o){D=o?{id:o.id,no:num(o),lines:o.lines.map(l=>({...l,kg:fkg(l.kg)})),phone:digits(o.phone),name:o.name||''}:{lines:[],phone:'',name:''};D.was=snap();openSheet('form')}
+function openForm(o){D=o?{id:o.id,no:num(o),lines:o.lines.map(l=>({...l,kg:fkg(l.kg)})),phone:digits(o.phone),name:o.name||'',dlv:o.dlv?{...o.dlv}:null}:{lines:[],phone:'',name:'',dlv:null};D.was=snap();openSheet('form')}
 function saveForm(yes){const v=checkForm(false);if(!v)return;
   const was=D.id&&order(D.id)?order(D.id).lines:[],over=v.lines.filter(l=>{const s=stk(l.f);return s&&l.kg>s.n+was.reduce((a,x)=>a+(x.f===l.f?x.kg:0),0)+1e-9});
   if(over.length&&yes!==true){ask={m:t('q_over',{f:over.map(l=>`${fname(fish(l.f))} ${fkg(stk(l.f).n)} ${unit(l.f)}`).join(', ')}),b:t('save'),f:()=>saveForm(true)};return render()}
@@ -211,6 +220,7 @@ Object.assign(A,{
  mdel:v=>{const m=S.moves.find(x=>x.id===v);ask={m:t('q_mv',{f:fname(fish(m.f)),n:mvTxt(m)}),b:t('del'),f:()=>{delMove(v);toast(t('s_mdel',{f:fname(fish(m.f)),n:mvTxt(m)}))}};render()},
  addf:addFish,liq:v=>{I.n=$('#nx').value;I.l=!!v;render()},item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
+ more:v=>{more=more===v?null:v;render()},
  accept:v=>askReady(v,'s_acc'),rdy:v=>askReady(v,'s_rdy'),
  atstep:v=>{const m=toMin(ask.at)??toMin(hm(Date.now())),x=(Math.round((m+ +v)/10)*10+1440)%1440;$('#at').value=ask.at=two(Math.floor(x/60))+':'+two(x%60)},
  atok:()=>{const at=atTime(ask.at);if(!at||at<=Date.now()){$('#at').focus();return toast(t(at?'e_past':'e_time'),1)}const f=ask.f;ask=null;f(at)},
@@ -221,6 +231,9 @@ Object.assign(A,{
  lang:v=>{commit(()=>{S.lang=v});langOpen=false;render();pushOn()},push:()=>pushOn(true),ptest:pushTest,
  savetel:()=>{const d=$('#tel').value.replace(/\D/g,''),bad=!!d&&d.length!==9;$('#tele').hidden=!bad;$('#telf').classList.toggle('err',bad);
    if(bad)return toast(t('e_ph'),1);if(setCfg(()=>{S.tel=full(d)}))toast(t('s_tel'))},
+ saveloc:()=>{const a=$('#la').value,p=toPlace({...S.loc,a});if(setCfg(()=>{S.loc=p.a||hasMap(p)?p:null})){render();toast(t('s_loc'))}},
+ markloc:async()=>{const a=$('#la').value,p=await whereAmI();if(p&&setCfg(()=>{S.loc={a:a.replace(URLRE,'').trim(),...p}})){render();toast(t('s_loc'))}},
+ delloc:()=>{if(setCfg(()=>{S.loc=S.loc.a.replace(URLRE,'').trim()?{a:S.loc.a.replace(URLRE,'').trim()}:null}))render()},
  copy:()=>navigator.clipboard.writeText(CLIENT_URL).then(()=>toast(t('s_copy')),()=>toast(CLIENT_URL)),
  chp:async()=>{const a=$('#p1').value,b=$('#p2').value;if(b.length<6)return toast(t('e_short'),1);
    try{const r=await rpc('baliq_pass',{p_token:S.tok,p_old:a,p_new:b});if(r.err)return toast(t(r.err==='short'?'e_short':'e_bad'),1);$('#p1').value=$('#p2').value='';toast(t('s_pass'))}catch(e){toast(t('e_net'),1)}}});

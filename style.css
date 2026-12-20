@@ -31,7 +31,14 @@ h2.day{font-size:14px;color:var(--mut);margin:14px 2px 6px}
 .who a{color:var(--pri);font-weight:600;padding:5px 0;text-decoration:none;white-space:nowrap}
 .acts{display:flex;gap:8px;margin-top:4px}
 .order .btn{min-height:40px;padding:5px 12px;font-size:15px}.order .btn.ic{width:42px;padding:0}.order .btn svg{width:21px;height:21px}
-.order .rdy{font-size:13px;padding:4px 6px}
+.order .rdy{display:flex;align-items:center;gap:5px;background:#e3f3ea;color:#135c38;font-size:13px;padding:0 10px;white-space:nowrap}.order .btn.rdy svg{width:18px;height:18px}
+.goods{margin:1px 0 2px}.top>span:last-child{white-space:nowrap;font-size:14px}.nm{min-width:0;overflow-wrap:anywhere;color:var(--fg);font-size:14px}
+.goods span{display:inline-block;margin-right:12px;font-size:15px;font-weight:700}.goods .x{font-size:14px;font-weight:500}
+.order.done{padding:0 10px 0 9px;margin-bottom:6px}.order.done .foot{padding-bottom:7px}
+.fold{display:flex;gap:10px;width:100%;min-height:46px;padding:5px 0;text-align:left;font-size:14px;line-height:1.3}
+.fold>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.fold>span:last-child{text-align:right;white-space:nowrap}
+.fold small{display:block;font-size:13px;color:var(--mut)}.fold small span{display:inline-block;margin-right:10px}
+.order .ok{padding:5px 4px}
 .foot{display:flex;align-items:center;gap:8px;margin-top:4px}.foot .who{flex:1;min-width:0}.foot .acts{margin:0 0 0 auto}
 .btn{min-height:42px;padding:7px 14px;border-radius:10px;font-weight:700;background:var(--pri2);color:var(--pri)}
 .btn.pri{background:linear-gradient(120deg,#1f3c42,#2f6470);color:#fff;box-shadow:0 2px 6px #12313a4d}.btn.ok{background:var(--ok);color:#fff;box-shadow:0 2px 6px #1d7a4c4d}.btn:active{transform:scale(.98)}.btn.bad{background:var(--bad);color:#fff}
@@ -89,6 +96,18 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .ban{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,#d3e8ec,#fff 75%);border-radius:12px;box-shadow:var(--sh);padding:8px 14px;margin-bottom:18px;color:var(--pri)}
 .callb{display:flex;align-items:center;gap:12px;margin-top:18px;padding:9px 12px;min-height:54px;background:#fff;border-left:5px solid var(--ok);border-radius:12px;box-shadow:var(--sh);color:var(--mut);font-size:13px;font-weight:600;text-decoration:none}
 .callb svg{flex:none;width:36px;height:36px;padding:8px;border-radius:50%;background:#d6f0e1;color:var(--ok)}
+.callb.pin{--c:#7a5bb0;width:100%;text-align:left;border-color:var(--c)}
+.callb.pin svg:first-child{background:#e9e2f5;color:var(--c)}
+.callb span{flex:1;min-width:0;overflow-wrap:anywhere}
+.callb svg:last-child:not(:first-child){width:20px;height:20px;padding:0;background:none;color:var(--mut)}
+.order .callb{margin-top:5px;padding:5px 8px;min-height:44px;box-shadow:none;background:#f4f0fa;border-left-width:3px;border-radius:9px;font-size:12px}
+.order .callb svg:first-child{width:28px;height:28px;padding:5px}.order .callb b{font-size:14px}
+.tag.dlv{background:#e9e2f5;color:#553a86}
+.geo{display:flex;align-items:center;justify-content:center;gap:8px}.geo svg{width:20px;height:20px;flex:none}
+@media(max-width:350px){.order .acts{gap:5px}.order .rdy{padding:0 7px}.order .btn.rdy svg{display:none}.order .btn.ic{width:40px}}
+.who .tag{margin-left:0}
+.mark{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600;font-size:14px;color:#135c38}.mark span{flex:1}.mark>svg{flex:none;width:20px;height:20px}
+.card .per{margin-bottom:0}.card .per button{border:1px solid var(--bd);box-shadow:none}.card .per .on{border-color:var(--pri)}.card .per+label{margin-top:16px}
 .callb b{display:block;font-size:16px;color:var(--fg)}
 .callb:active{transform:scale(.98)}
 .ban img{width:74px;height:auto;display:block}
@@ -96,7 +115,6 @@ header .lb{padding:0 10px;font-weight:700;font-size:15px}
 .login{max-width:380px;margin:0 auto;padding:24px 20px}
 .login .btn{margin-top:14px}
 .qr{display:block;width:220px;height:220px;margin:0 auto 10px;border-radius:14px;border:1px solid var(--bd)}
-.rdy{margin-top:6px;background:#e3f3ea;color:#135c38;font-size:14px;min-height:38px}
 .go{width:100%;text-align:left}.go::before{content:'';flex:none;width:4px;align-self:stretch;border-radius:4px;background:var(--c)}.go svg{flex:none;width:20px;height:20px;color:var(--mut);margin-left:-4px}
 .when{font-size:16px;font-weight:700;margin-top:4px;color:#135c38}
 .mins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
