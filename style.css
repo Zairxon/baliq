@@ -186,7 +186,7 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .ban{text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.3}.ban span{flex:1;min-width:0;color:var(--mut)}.ban span b{display:block;margin-bottom:3px;font-size:18px;color:var(--fg);white-space:nowrap}
 .ban i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ok);color:#fff;box-shadow:0 2px 6px #1d7a4c4d}.ban i svg{width:22px;height:22px}a.ban:active{transform:scale(.98)}
 main .body>h2:first-child+.kinds button{min-height:56px;padding:8px 12px;font-size:16px}main .body>h2:first-child+.kinds small{font-size:13.5px}
-main .body>.kinds+.card.mt2{margin-top:18px}
+main .body>.card.mt2{margin-top:18px}
 @media(max-width:350px){.ban{gap:9px;padding:8px 10px}.ban img{width:64px}.ban span b{font-size:16px}.ban i{width:40px;height:40px}}
 /* Numbers in fields are never larger than the text around them */
 .field input,.field span,.two .field input{font-size:14px}.card.mt2 .btn{font-size:14px;min-height:40px}
