@@ -176,3 +176,9 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .card.mt2>label:first-child,.card.mt2>h2:first-child{margin-top:0}
 .card.mt2 .per button{min-height:38px;font-size:14px}
 @supports(-webkit-touch-callout:none){.card.mt2 .field input,.card.mt2 .field span{font-size:16px}} /* iPhone zooms the page into smaller fields */
+/* Map for choosing a place */
+.pm{z-index:15}.pmw{position:relative;flex:1;min-height:0}.pmm{position:absolute;inset:0;z-index:0;background:#dfe9eb;font:inherit}
+.pmp{position:absolute;z-index:1;left:50%;top:50%;width:46px;height:46px;margin:-44px 0 0 -23px;fill:var(--bad);stroke:#fff;stroke-width:1.2;pointer-events:none;filter:drop-shadow(0 2px 3px #0006)}.pmp circle{fill:#fff;stroke:none}
+.pmb{position:absolute;z-index:1;right:10px;bottom:26px;display:grid;gap:8px}.pmb .btn,.pms{background:#fff;box-shadow:var(--sh);font-size:22px;min-height:44px}.pmb svg{width:24px;height:24px}
+.pms{position:absolute;z-index:1;right:10px;top:10px;font-size:14px;min-height:40px}
+.pm .save .total{margin:0 0 6px;text-align:center}.pm .leaflet-control-attribution{font-size:10px;color:var(--mut)}.pm .leaflet-control-attribution a{color:inherit}

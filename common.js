@@ -172,12 +172,21 @@ addr_p:['Кўча, уй, мўлжал','Ko‘cha, uy, mo‘ljal','Улица, д
 addr_d:['Манзил ёки харита ҳаволаси','Manzil yoki xarita havolasi','Адрес или ссылка на карту','Address or map link'],
 here:['Мен турган жойни юбориш','Men turgan joyni yuborish','Отправить моё местоположение','Send my location'],
 here_o:['Жойни белгилаш: мен ошхонадаман','Joyni belgilash: men oshxonadaman','Отметить место: я сейчас в столовой','Mark the place: I am at the canteen now'],
+pick:['Харитада белгилаш','Xaritada belgilash','Отметить на карте','Mark on the map'],
+pm_h:['Харитани суринг: белги керакли жойда турсин','Xaritani suring: belgi kerakli joyda tursin','Двигайте карту, чтобы метка встала на нужное место','Move the map so that the pin is on the right place'],
+pm_z:['Аниқроқ белгилаш учун харитани яқинлаштиринг','Aniqroq belgilash uchun xaritani yaqinlashtiring','Приблизьте карту, чтобы поставить метку точнее','Zoom in to place the pin more precisely'],
+pm_ok:['Шу жойни белгилаш','Shu joyni belgilash','Отметить это место','Mark this place'],
+pm_me:['Мен турган жой','Men turgan joy','Где я сейчас','Where I am now'],
+pm_sat:['Сунъий йўлдош','Sun’iy yo‘ldosh','Спутник','Satellite'],
+pm_map:['Схема','Sxema','Схема','Map'],
+z_in:['Яқинлаштириш','Yaqinlashtirish','Приблизить','Zoom in'],
+z_out:['Узоқлаштириш','Uzoqlashtirish','Отдалить','Zoom out'],
 geo_w:['Жой аниқланмоқда…','Joy aniqlanmoqda…','Определяем место…','Finding the place…'],
 geo_ok:['Жой харитада белгиланди','Joy xaritada belgilandi','Место отмечено на карте','Place marked on the map'],
 geo_del:['Белгини ўчириш','Belgini o‘chirish','Убрать отметку','Remove the mark'],
 dlv_h:['Етказиб бериш ва унинг нархини ошхона телефон орқали тасдиқлайди','Yetkazib berish va uning narxini oshxona telefon orqali tasdiqlaydi','Доставку и её цену столовая подтвердит по телефону','The canteen will confirm delivery and its price by phone'],
-e_addr:['Манзилни ёзинг ёки жойингизни юборинг','Manzilni yozing yoki joyingizni yuboring','Напишите адрес или отправьте местоположение','Write the address or send your location'],
-e_geo:['Жойни аниқлаб бўлмади. Телефонда жойлашувга рухсат беринг ёки манзилни ёзинг','Joyni aniqlab bo‘lmadi. Telefonda joylashuvga ruxsat bering yoki manzilni yozing','Не удалось определить место. Разрешите доступ к местоположению или напишите адрес','Could not find the place. Allow location access or write the address'],
+e_addr:['Етказиш жойини харитада белгиланг','Yetkazish joyini xaritada belgilang','Отметьте на карте, куда доставить','Mark the delivery place on the map'],
+e_geo:['Жойни аниқлаб бўлмади. Телефонда жойлашувга рухсат беринг ёки жойни харитада белгиланг','Joyni aniqlab bo‘lmadi. Telefonda joylashuvga ruxsat bering yoki joyni xaritada belgilang','Не удалось определить место. Разрешите доступ к местоположению или отметьте место на карте','Could not find the place. Allow location access or mark the place on the map'],
 place:['Бизни қандай топиш мумкин','Bizni qanday topish mumkin','Как нас найти','How to find us'],
 on_map:['Харитада очиш','Xaritada ochish','Открыть на карте','Open on the map'],
 q_map:['Йўлни қайси харитада очамиз?','Yo‘lni qaysi xaritada ochamiz?','В какой карте открыть маршрут?','Which map should show the route?'],
@@ -241,7 +250,7 @@ const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].fi
 const digits=p=>(p||'').replace(/\D/g,'').slice(3);
 const full=d=>d?'+998 '+fph(d):'';
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join('');
-const ic={clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ic={me:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
 
 const SB='https://tzxflegbfqqdbzdnhbnz.supabase.co/rest/v1/rpc/';
@@ -274,6 +283,32 @@ async function whereAmI(){if(geoBusy)return null;geoBusy=true;render();
   try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
     return{lat:Math.round(p.coords.latitude*1e6)/1e6,lng:Math.round(p.coords.longitude*1e6)/1e6}}
   catch(e){toast(t('e_geo'),1);return null}finally{geoBusy=false;render()}}
+/* Full-screen map: the pin stays in the middle and the map moves under it. Lives outside #app, so redrawing does not touch it. */
+const LIB=new URL('lib/',document.currentScript.src).href;
+let PM=null,libP=null;
+const loadMap=()=>libP=libP||new Promise((ok,no)=>{const c=document.createElement('link'),s=document.createElement('script');c.rel='stylesheet';c.href=LIB+'leaflet.css';s.src=LIB+'leaflet.js';
+  let n=2;c.onload=s.onload=()=>--n||ok();c.onerror=s.onerror=()=>{libP=null;c.remove();s.remove();no(Error('map'))};document.head.append(c,s)});
+async function pickPlace(from){if(PM)return null;const pm=PM={res:null},el=pm.el=document.createElement('div');el.className='sheet pm';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+  el.innerHTML=`<header><div class="in"><h1>${t('pick')}</h1><button data-a="pmx" aria-label="${t('close')}">${svg('x')}</button></div></header>
+  <div class="pmw"><div class="pmm"></div><svg class="pmp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 23s8-7.500 8-13.500a8 8 0 0 0-16 0C4 15.500 12 23 12 23z"/><circle cx="12" cy="9.500" r="3"/></svg>
+  <button class="btn pms" data-a="pmsat">${t('pm_sat')}</button><div class="pmb"><button class="btn ic" data-a="pmz" data-v="1" aria-label="${t('z_in')}">+</button><button class="btn ic" data-a="pmz" data-v="-1" aria-label="${t('z_out')}">−</button><button class="btn ic" data-a="pmme" aria-label="${t('pm_me')}">${svg('me')}</button></div></div>
+  <div class="save"><div class="in"><p class="total"></p><button class="btn pri full" data-a="pmok" disabled>${t('pm_ok')}</button></div></div>`.replace(/\.500/g,'.5');
+  document.body.append(el);$('#app').inert=true;history.pushState('map','');
+  const done=new Promise(r=>pm.done=r);
+  loadMap().then(()=>{if(PM!==pm)return;
+    const m=pm.map=L.map(el.querySelector('.pmm'),{zoomControl:false,minZoom:5,maxZoom:19,maxBounds:[[36,54],[47,75]]}),esri='https://server.arcgisonline.com/ArcGIS/rest/services/';
+    m.attributionControl.setPrefix(false);
+    pm.lay=[L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
+      L.layerGroup([L.tileLayer(esri+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18,attribution:'© Esri'}),L.tileLayer(esri+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})])];
+    let told=false;[pm.lay[0],pm.lay[1].getLayers()[0]].forEach(l=>l.on('tileerror',()=>{if(!told){told=true;toast(t('e_net'),1)}}));
+    const see=()=>{const ok=m.getZoom()>=15;el.querySelector('.total').textContent=t(ok?'pm_h':'pm_z');el.querySelector('[data-a=pmok]').disabled=!ok};
+    m.on('zoomend',see).on('click',e=>m.panTo(e.latlng));
+    if(from)m.setView([from.lat,from.lng],17);else m.setView([41.4,64.5],5);
+    pm.lay[0].addTo(m);see();if(!from)A.pmme()},()=>{if(PM===pm){toast(t('e_net'),1);history.back()}});
+  return done}
+/* Every way of closing the map (buttons, Escape, the phone's Back) ends here. */
+addEventListener('popstate',e=>{if(!PM)return;e.stopImmediatePropagation();const pm=PM;PM=null;if(pm.map)pm.map.remove();pm.el.remove();$('#app').inert=false;pm.done(pm.res)});
+addEventListener('keydown',e=>{if(PM&&e.key==='Escape'){e.stopImmediatePropagation();history.back()}},true);
 const updHTML=()=>waiting?`<div class="upd"><span>${t('upd')}</span><button class="btn pri" data-a="upd">${t('updb')}</button></div>`:'';
 const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 const instHTML=()=>standalone?'':installEv?`<button class="btn full mt" data-a="inst">${t('inst')}</button>`:/iPhone|iPad/.test(navigator.userAgent)?`<p class="ver">${t('ios')}</p>`:'';
@@ -300,8 +335,8 @@ const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(
   <section class="card mt2"><label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
   <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>${dlvHTML()}`;
 const dlvHTML=()=>`<section class="card mt2" style="--c:${HUE[4]}"><h2>${t('how')}</h2><div class="per two">${['self_','dlv'].map(k=>`<button class="${(k==='dlv')===!!D.dlv?'on':''}" aria-pressed="${(k==='dlv')===!!D.dlv}" data-a="dlv" data-v="${k==='dlv'?1:''}">${t(k)}</button>`).join('')}</div>
-  ${D.dlv?`<label for="ad">${t(S.tok?'addr_d':'addr')}</label><div class="field"><input id="ad" data-i="addr" autocomplete="off" maxlength="300" placeholder="${t('addr_p')}" value="${esc(D.dlv.a)}"></div>
-  ${typeof D.dlv.lat==='number'?`<div class="mark">${svg('pin')}<span>${t('geo_ok')}</span><button class="btn ic" data-a="geodel" aria-label="${t('geo_del')}">${svg('x')}</button></div>`:S.tok?'':`<button class="btn full mt geo" data-a="geo" ${geoBusy?'disabled':''}>${svg('pin')}${t(geoBusy?'geo_w':'here')}</button>`}${S.tok?'':`<p class="total">${t('dlv_h')}</p>`}`:''}</section>`;
+  ${D.dlv?`${S.tok?`<label for="ad">${t('addr_d')}</label><div class="field"><input id="ad" data-i="addr" autocomplete="off" maxlength="300" placeholder="${t('addr_p')}" value="${esc(D.dlv.a)}"></div>`:''}
+  ${typeof D.dlv.lat==='number'?`<div class="mark"><button class="btn full geo" data-a="pick_at">${svg('pin')}${t('geo_ok')}</button><button class="btn ic" data-a="geodel" aria-label="${t('geo_del')}">${svg('x')}</button></div>`:`<button class="btn full mt geo" data-a="pick_at">${svg('pin')}${t('pick')}</button>${S.tok?'':`<button class="btn full mt geo" data-a="geo" ${geoBusy?'disabled':''}>${svg('me')}${t(geoBusy?'geo_w':'here')}</button>`}`}${S.tok?'':`<p class="total">${t('dlv_h')}</p>`}`:''}</section>`;
 const phBad=()=>!!D.phone&&D.phone.length!==9;
 function phMark(force){const b=D.bad=force||phBad();$('#phe').hidden=!b;$('#phf').classList.toggle('err',b)}
 /* Returns the checked order, or null after showing what is wrong. */
@@ -310,7 +345,7 @@ function checkForm(needPhone){
   for(const[i,l]of D.lines.entries())if(!qty(l)){toast(t(isX(l.f)?'e_cnt':'e_kg',{f:fname(fish(l.f))}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}
   if(needPhone)for(const[i,l]of D.lines.entries()){const s=stk(l.f);if(s&&qty(l)>s.n){toast(s.n<=0?fname(fish(l.f))+': '+t('out').toLowerCase():t('e_left',{f:fname(fish(l.f)),n:fkg(s.n)+' '+unit(l.f)}),1);$(`[data-i=kg][data-v="${i}"]`).focus();return null}}
   if(phBad()||needPhone&&!D.phone){phMark(true);$('#ph').focus();toast(t('e_ph'),1);return null}
-  const dlv=toPlace(D.dlv);if(needPhone&&dlv&&!dlv.a&&!hasMap(dlv)){$('#ad').focus();toast(t('e_addr'),1);return null}
+  const dlv=toPlace(D.dlv);if(needPhone&&dlv&&!dlv.a&&!hasMap(dlv)){$('[data-a=pick_at]').scrollIntoView({block:'center'});toast(t('e_addr'),1);return null}
   return{dlv,lines:D.lines.map(l=>({f:l.f,kg:qty(l),p:price(l),...(price(l,'c')===null?{}:{c:price(l,'c')}),...(price(l,'v')===null?{}:{v:price(l,'v')})})),phone:full(D.phone),name:cap(D.name.trim())}}
 
 /* Keep "99 999 99 99" while typing or pasting; returns the digits. */
@@ -323,6 +358,11 @@ const A={
  step:(v,e)=>{const l=D.lines[v],x=isX(l.f),n=toKg(l.kg)+ +e.dataset.d;l.kg=fkg(Math.min(999,Math.max(x?1:.5,x?Math.round(n):n)));$(`[data-i=kg][data-v="${v}"]`).value=l.kg;reSum()},
  dlv:v=>{D.dlv=v?D.dlv||{a:''}:null;render()},geodel:()=>{delete D.dlv.lat;delete D.dlv.lng;render()},
  geo:async()=>{const d=D,p=await whereAmI();if(p&&d.dlv){Object.assign(d.dlv,p);render()}},
+ pick_at:async()=>{const d=D,p=await pickPlace(typeof d.dlv.lat==='number'?d.dlv:hasMap(S.loc)&&S.loc.lat?S.loc:null);if(p&&d.dlv){Object.assign(d.dlv,p);render()}},
+ pmx:()=>history.back(),pmz:v=>PM.map&&PM.map.setZoom(PM.map.getZoom()+ +v),
+ pmok:()=>{const c=PM.map.getCenter(),r=x=>Math.round(x*1e6)/1e6;PM.res={lat:r(c.lat),lng:r(c.lng)};history.back()},
+ pmme:async()=>{const pm=PM,p=await whereAmI();if(p&&PM===pm&&pm.map)pm.map.setView([p.lat,p.lng],17)},
+ pmsat:(v,b)=>{const pm=PM;if(!pm.map)return;pm.sat=!pm.sat;pm.lay[pm.sat?0:1].remove();pm.lay[pm.sat?1:0].addTo(pm.map);b.textContent=t(pm.sat?'pm_map':'pm_sat')},
  map:v=>{const p=JSON.parse(v);if(typeof p.lat==='number'){ask={map:p};render()}else open(p.a.match(URLRE)[0],'_blank','noopener')},
  mins:v=>{const f=ask.f;ask=null;f(Date.now()+v*6e4)},
  langs:()=>{langOpen=!langOpen;render()},
