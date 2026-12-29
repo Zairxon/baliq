@@ -220,3 +220,6 @@ main .body>.card.mt2{margin-top:18px}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calh .prev svg{transform:rotate(180deg)}.calh .btn:disabled{opacity:.35}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal small{text-align:center;color:var(--mut);font-size:13px;padding:2px 0}
 .cal button{min-height:44px;padding:0;border-radius:10px;background:var(--bg);color:var(--fg);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}.cal .now{box-shadow:inset 0 0 0 2px #2a8c9c}.cal .mid{background:#cfe5ea}.cal .on{background:var(--pri);color:#fff}.cal button:disabled{background:none;color:#a9babf}
+.drow{display:flex;align-items:stretch;position:relative;background:#fff}.drow+.drow{border-top:1px solid #e3ecee}.drow .rrow{flex:1;min-width:0}
+.grip{flex:none;width:40px;margin-left:-12px;display:grid;place-items:center;color:#8aa0a6;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.grip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.drow.mov{z-index:5;border-radius:10px;border-color:transparent;box-shadow:0 6px 18px #12313a40}.mov .grip{cursor:grabbing;color:var(--pri)}

@@ -94,6 +94,7 @@ cal_n:['Кейинги ой','Keyingi oy','Следующий месяц','Next 
 e_long:['Давр бир йилдан ошмасин','Davr bir yildan oshmasin','Период не может быть больше года','The period can be a year at most'],
 cal_m:['Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь','Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr','Январь Февраль Март Апрель Май Июнь Июль Август Сентябрь Октябрь Ноябрь Декабрь','January February March April May June July August September October November December'],
 cal_w:['Ду Се Чо Па Жу Ша Як','Du Se Ch Pa Ju Sh Ya','Пн Вт Ср Чт Пт Сб Вс','Mo Tu We Th Fr Sa Su'],
+grip:['Жойини ўзгартириш: {f}','Joyini o‘zgartirish: {f}','Переместить: {f}','Move: {f}'],
 day_h:['Ёпилган кунлар','Yopilgan kunlar','Закрытые дни','Closed days'],
 s_day:['{d} куни ёпилди. Тушум: {n}','{d} kuni yopildi. Tushum: {n}','День {d} закрыт. Выручка: {n}','{d} is closed. Revenue: {n}'],
 box_h:['Қутилар','Qutilar','Коробки','Boxes'],
@@ -340,7 +341,7 @@ const fph=d=>[d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7,9),d.slice(9)].fi
 const digits=p=>(p||'').replace(/\D/g,'').slice(3);
 const full=d=>d?'+998 '+fph(d):'';
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>(b%36).toString(36)).join('');
-const ic={cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',me:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ic={grip:'<path d="M5 9h14M5 15h14"/>',cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',me:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',go:'<path d="M9 6l6 6-6 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',del:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg>`;
 
 const SB='https://tzxflegbfqqdbzdnhbnz.supabase.co/rest/v1/rpc/';

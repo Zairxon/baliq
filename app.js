@@ -19,7 +19,8 @@ function commit(fn,id){const old=JSON.stringify(S);fn();if(id)S.dirty[id]=(S.dir
   sync();return true}
 const order=id=>S.orders.find(o=>o.id===id&&o.st!=='del');
 const num=o=>o.no||'…';
-const calm=()=>!sheet&&!ask&&!langOpen&&S.tok;
+let drag=null; // the stock row being moved
+const calm=()=>!drag&&!sheet&&!ask&&!langOpen&&S.tok;
 
 async function sync(){if(busy||!S.tok)return;busy=true;let again=false;
   const ids=Object.keys(S.dirty).slice(0,200),sent=ids.map(i=>S.dirty[i]),cfg=S.cfgDirty,tok=S.tok,was=online,mids=Object.keys(S.mdirty).slice(0,200),msent=mids.map(i=>S.mdirty[i]);
@@ -192,8 +193,29 @@ const GRP=['fish_b','extra','sauce_h','box_h','oil_h'],grpOf=f=>f.b?'box_h':f.g?
 const relink=()=>{for(const f of S.fish){const a=f.s&&fish(f.s);if(a&&typeof a.c==='number'&&f.v)f.c=Math.round(a.c*f.v+((fish(f.d)||{}).c||0))}};
 const mvTxt=m=>{const f=fish(m.f)||{};return(m.q>0?'+':'−')+sq(f,Math.abs(m.q))};
 function stockHTML(){const ms=S.moves.filter(m=>m.st==='ok').sort((a,b)=>b.at-a.at),g={};for(const m of ms)(g[dkey(m.at)]??=[]).push(m);
-  return`${lowHTML()}${GRP.map(x=>{const fs=S.fish.filter(f=>!f.off&&grpOf(f)===x);if(x.endsWith('_h')&&!fs.length)return'';return`<h2 class="day">${t(x)}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<button class="rrow go" ${col(f.id)} data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}${f.b?`<small class="${f.cap?'':'lowt'}">${f.cap?t('cap_1',{n:fkg(f.cap)+'\u00a0'+t('kg')}):t('cap_0')}</small>`:''}${f.u?'':`<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>`}${f.s?`<small class="${f.v?'':'lowt'}">${f.v?t('por_n',{n:fkg(f.v)+'\u00a0'+t('ltr')}):t('por_0')}</small>`:''}${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v&&!f.u&&!f.s?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button>`}).join('')}</section>`:''}${x==='oil_h'?fs.map(f=>`<button class="btn full mt" data-a="use" data-v="${esc(f.id)}">${t('use_b')}</button>`).join(''):x.endsWith('_h')?'':`<button class="btn full mt" data-a="newi" data-v="${x==='extra'?1:''}">${t(x==='extra'?'nx':'nf')}</button>`}`}).join('')}
+  return`${lowHTML()}${GRP.map(x=>{const fs=S.fish.filter(f=>!f.off&&grpOf(f)===x);if(x.endsWith('_h')&&!fs.length)return'';return`<h2 class="day">${t(x)}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<div class="drow" data-id="${esc(f.id)}">${fs.length<2?'':`<button class="grip" aria-label="${esc(t('grip',{f:fname(f)}))}">${svg('grip')}</button>`}<button class="rrow go" ${col(f.id)} data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}${f.b?`<small class="${f.cap?'':'lowt'}">${f.cap?t('cap_1',{n:fkg(f.cap)+'\u00a0'+t('kg')}):t('cap_0')}</small>`:''}${f.u?'':`<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>`}${f.s?`<small class="${f.v?'':'lowt'}">${f.v?t('por_n',{n:fkg(f.v)+'\u00a0'+t('ltr')}):t('por_0')}</small>`:''}${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v&&!f.u&&!f.s?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button></div>`}).join('')}</section>`:''}${x==='oil_h'?fs.map(f=>`<button class="btn full mt" data-a="use" data-v="${esc(f.id)}">${t('use_b')}</button>`).join(''):x.endsWith('_h')?'':`<button class="btn full mt" data-a="newi" data-v="${x==='extra'?1:''}">${t(x==='extra'?'nx':'nf')}</button>`}`}).join('')}
   <h2 class="day">${t('hist')}</h2>${!ms.length?`<p class="empty">${t('hist_0')}</p>`:Object.keys(g).slice(0,days).map(k=>`<p class="total">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</p><section class="rep mb">${g[k].map(m=>{const f=fish(m.f)||{};return`<div class="rrow go" ${col(m.f)}><span>${esc(fname(fish(m.f)))}<small>${t('m_'+m.k)} · ${hm(m.at)}${m.k==='in'?` · ${fm(m.pr)} / ${su(f)}`:''}</small></span><b>${mvTxt(m)}${m.k!=='adj'?`<small>${fm(Math.abs(m.q*m.pr))}</small>`:''}</b><button class="btn ic del" data-a="mdel" data-v="${m.id}" aria-label="${t('del')}">${svg('del')}</button></div>`}).join('')}</section>`).join('')+(Object.keys(g).length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}`}
+/* Rows are moved by their handle inside their own group. The same order is used in the order form and by the customers. */
+function saveOrder(ids){const at=S.fish.map((f,i)=>ids.includes(f.id)?i:-1).filter(i=>i>=0),was=at.map(i=>S.fish[i].id);
+  if(was.join()===ids.join())return;const fs=ids.map(fish);setCfg(()=>at.forEach((i,n)=>{S.fish[i]=fs[n]}))}
+const rowIds=box=>[...box.children].map(r=>r.dataset.id);
+/* The moved row stays where it is in the page and its neighbours are put around it, so the finger is never lost. */
+function dragStep(){const d=drag;if(!d)return;const edge=d.y<130?-1:d.y>innerHeight-130?1:0;if(edge&&d.moved)scrollBy(0,edge*7);
+  const y=d.y+scrollY;d.row.style.transform=`translateY(${y-d.from}px)`;
+  const r=d.row.getBoundingClientRect(),up=d.row.previousElementSibling,dn=d.row.nextElementSibling;
+  if(up){const h=up.offsetHeight;if(r.top<up.getBoundingClientRect().top+h/2){d.row.after(up);d.from-=h}}
+  if(dn){const h=dn.offsetHeight;if(r.bottom>dn.getBoundingClientRect().top+h/2){d.row.before(dn);d.from+=h}}
+  d.row.style.transform=`translateY(${y-d.from}px)`;d.raf=requestAnimationFrame(dragStep)}
+function dragEnd(ok){const d=drag;if(!d)return;drag=null;cancelAnimationFrame(d.raf);d.row.classList.remove('mov');d.row.style.transform='';if(ok)saveOrder(rowIds(d.box));render()}
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||drag||e.button)return;e.preventDefault();const row=g.parentNode;
+  try{g.setPointerCapture(e.pointerId)}catch(x){}
+  drag={row,box:row.parentNode,y:e.clientY,from:e.clientY+scrollY,id:e.pointerId,moved:false};row.classList.add('mov');dragStep()});
+document.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){drag.y=e.clientY;drag.moved=true}});
+document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)dragEnd(true)});
+document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)dragEnd(false)});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.grip'),s=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!g||!s||drag)return;e.preventDefault();
+  const id=g.parentNode.dataset.id,ids=rowIds(g.parentNode.parentNode),i=ids.indexOf(id),j=i+s;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];saveOrder(ids);render();
+  const n=[...document.querySelectorAll('.drow')].find(r=>r.dataset.id===id);if(n)n.firstChild.focus()});
 /* M: the delivery or recount being written */
 let M=null;
 const num3=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return/^(\d+\.?\d*|\.\d+)$/.test(s)&&+s<100000?Math.round(+s*1000)/1000:null};

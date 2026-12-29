@@ -16,7 +16,7 @@ language sql security definer set search_path='' stable as $$
   r as (select it.id, it.v, mv.q-coalesce(so.q,0) l from it join mv on mv.f=it.id left join so on so.f=it.id where not it.v ? 's'),
   n as (select r.*, case when v ? 'x' and not v ? 'u' then floor(greatest(l,0)/coalesce(public.baliq_pos(v->'v'),1)) else greatest(l,0) end n from r),
   st as (select id, l, n, case when n<=0 then 2 when l<=public.baliq_pos(v->'m') then 1 else 0 end s from n),
-  lk as (select it.id, least(floor(greatest(x.l,0)/public.baliq_pos(it.v->'v')),floor(greatest(y.l,0))) n, greatest(x.s,y.s) s
+  lk as (select it.id, least(floor(case when x.l<0 then 0 else x.l end/public.baliq_pos(it.v->'v')),floor(case when y.l<0 then 0 else y.l end)) n, greatest(x.s,y.s) s
     from it left join st x on x.id=it.v->>'s' left join st y on y.id=it.v->>'d' where it.v ? 's')
   select coalesce(jsonb_object_agg(id,jsonb_build_object('l',l,'n',n,'s',s)),'{}')
     from (select id,l,n,s from st union all select id,n,n,case when n<=0 then 2 else least(s,1) end from lk where n is not null) z $$;
