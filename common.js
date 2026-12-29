@@ -61,7 +61,18 @@ adj_h:['Ҳали берилмаган буюртмаларга ажратилг�
 buy:['1 {u} учун харид нархи','1 {u} uchun xarid narxi','Цена закупки за 1 {u}','Purchase price per 1 {u}'],
 lim:['Эслатиш қолдиғи','Eslatish qoldig‘i','Напомнить при остатке','Remind when left'],
 no_mv:['Кирим ҳали ёзилмаган','Kirim hali yozilmagan','Приход ещё не записан','No delivery recorded yet'],
-hist:['Кирим ва қайта санаш тарихи','Kirim va qayta sanash tarixi','История прихода и пересчёта','Deliveries and recounts'],
+hist:['Омбор тарихи','Ombor tarixi','История склада','Stock history'],
+oil_h:['Қозон учун ёғ','Qozon uchun yog‘','Масло для казана','Oil for the pots'],
+use_b:['Қозонга қуйиш','Qozonga quyish','Залить в казан','Pour into a pot'],
+m_use:['Қозонга қуйилди','Qozonga quyildi','Залито в казан','Poured into a pot'],
+q_use:['Қанча қуйдингиз','Qancha quydingiz','Сколько залили','Quantity poured'],
+use_h:['Янги қуйилган ва устига қўшилган ёғни ҳам ёзинг. Омборда: {n}','Yangi quyilgan va ustiga qo‘shilgan yog‘ni ham yozing. Omborda: {n}','Записывайте и новую заливку, и долив. На складе: {n}','Record both a fresh fill and a top-up. In stock: {n}'],
+s_use:['Қозонга қуйилди: {f}, {n}','Qozonga quyildi: {f}, {n}','Залито в казан: {f}, {n}','Poured into a pot: {f}, {n}'],
+e_use:['Аввал киримни ёзинг: {f}','Avval kirimni yozing: {f}','Сначала запишите приход: {f}','Record a delivery first: {f}'],
+q_uover:['Дастур бўйича омборда атиги {n}. Барибир ёзилсинми?','Dastur bo‘yicha omborda atigi {n}. Baribir yozilsinmi?','По программе на складе только {n}. Всё равно записать?','The app shows only {n} in stock. Record anyway?'],
+r_oil:['Ёғ сарфи','Yog‘ sarfi','Расход масла','Oil used'],
+r_oill:['Қуйилган ёғ','Quyilgan yog‘','Залито масла','Oil poured'],
+r_oilkg:['1 кг балиққа ёғ','1 kg baliqqa yog‘','Масла на 1 кг рыбы','Oil per 1 kg of fish'],
 hist_0:['Биринчи киримни ёзинг, шундан кейин қолдиқ ўзи ҳисобланади','Birinchi kirimni yozing, shundan keyin qoldiq o‘zi hisoblanadi','Запишите первый приход, дальше остаток считается сам','Record the first delivery and the stock will be counted from then on'],
 s_in:['Кирим ёзилди: {f}, {n}','Kirim yozildi: {f}, {n}','Приход записан: {f}, {n}','Delivery recorded: {f}, {n}'],
 s_adj:['Қолдиқ тузатилди: {f}, {n}','Qoldiq tuzatildi: {f}, {n}','Остаток исправлен: {f}, {n}','Stock corrected: {f}, {n}'],
@@ -357,7 +368,7 @@ const dlgHTML=()=>langOpen?`<div class="dlg" role="dialog" aria-modal="true"><di
   :ask?`<div class="dlg" role="alertdialog" aria-modal="true"><div><p>${esc(ask.m)}</p><div class="acts"><button class="btn" data-a="no">${t('no_')}</button><button class="btn ${ask.ok?'pri':'bad'}" data-a="yes">${ask.b}</button></div></div></div>`:'';
 
 /* Order form: fish, weight, phone, name */
-const kinds=x=>S.fish.filter(f=>!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f),lf=leftTxt(f),s=stk(f.id);return`<button class="${on?'on':''}" ${col(f.id)} aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}" ${!S.tok&&!on&&s&&s.n<=0?'disabled':''}>${esc(fname(f))}${pr?`<small>${pr}</small>`:''}${lf?`<small class="${s.s?'lowt':''}">${lf}</small>`:''}</button>`}).join('');
+const kinds=x=>S.fish.filter(f=>!f.u&&!!f.x===x&&(!f.off||D.lines.some(l=>l.f===f.id))).map(f=>{const on=D.lines.some(l=>l.f===f.id),pr=priceOf(f),lf=leftTxt(f),s=stk(f.id);return`<button class="${on?'on':''}" ${col(f.id)} aria-pressed="${on}" data-a="pick" data-v="${esc(f.id)}" ${!S.tok&&!on&&s&&s.n<=0?'disabled':''}>${esc(fname(f))}${pr?`<small>${pr}</small>`:''}${lf?`<small class="${s.s?'lowt':''}">${lf}</small>`:''}</button>`}).join('');
 const qty=l=>{const n=toKg(l.kg);return isX(l.f)&&n%1?0:n};
 const lineSum=l=>{const s=cost1(l,qty(l));return s===null?'':fm(s)};
 const btnSum=()=>{const r=total(D.lines.map(l=>({...l,kg:qty(l)})));return r.sum&&!r.no.length?' · '+fm(r.sum):''};

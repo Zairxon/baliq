@@ -65,7 +65,7 @@ const pushCard=()=>pushState()==='ask'?`<div class="upd"><span>${t('sig_ask')}</
 /* Items that are running low or have run out. */
 const lows=()=>S.fish.filter(f=>!f.off&&stk(f.id)&&stk(f.id).s>0);
 const su=f=>t(f.v?'ltr':f.x?'pcs':'kg'); // stock unit: sauce is kept in litres
-const sq=(f,n)=>fkg(n)+' '+su(f);
+const sq=(f,n)=>fkg(n)+'\u00a0'+su(f);
 const lowHTML=()=>lows().map(f=>`<p class="note">${esc(fname(f))}: ${stk(f.id).n<=0?t('out').toLowerCase():t('left',{n:sq(f,stk(f.id).l)}).toLowerCase()}</p>`).join('');
 
 /* Orders for a set time: o.want is that time, o.start when to begin cooking, o.cook when it was begun. */
@@ -101,11 +101,12 @@ function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.s
 const PER={d0:[0,0],yest:[1,1],d7:[6,0],d30:[29,0]};
 const dayAgo=n=>{const d=new Date();return dkey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n).getTime())};
 function repHTML(){const[a,b]=PER[per],from=dayAgo(a),to=dayAgo(b),os=S.orders.filter(o=>o.st==='done'&&dkey(o.done)>=from&&dkey(o.done)<=to),mv=S.moves.filter(m=>m.st==='ok'&&dkey(m.at)>=from&&dkey(m.at)<=to);
+  const oils=mv.filter(m=>m.k==='use'),oil=-oils.reduce((s,m)=>s+Math.round(m.q*m.pr),0),oilL=-oils.reduce((s,m)=>s+m.q,0);
   const buy=mv.reduce((s,m)=>s+(m.k==='in'?Math.round(m.q*m.pr):0),0),loss=-mv.reduce((s,m)=>s+(m.k==='adj'?Math.round(m.q*m.pr):0),0);
   const add=(m,k,kg,id,s)=>{const x=m.get(k)||{kg:0,s:0,ids:new Set()};x.kg+=kg;x.s+=s;x.ids.add(id);m.set(k,x)},F=new Map(),G=new Map(),noP=new Set(),noC=new Set();let rev=0,cost=0,kg=0;
   for(const o of os)for(const l of o.lines){const s=cost1(l,l.kg),c=price(l,'c'),x=isX(l.f);if(s===null)noP.add(l.f);if(c===null)noC.add(l.f);
     rev+=s||0;cost+=Math.round((c||0)*l.kg);if(!x)kg+=l.kg;add(F,l.f,l.kg,o.id,s||0);add(G,dkey(o.done),x?0:l.kg,o.id,s||0)}
-  const names=s=>esc([...s].map(f=>fname(fish(f))).join(', ')),ok=!noC.size&&!noP.size,prof=rev-cost-loss;
+  const names=s=>esc([...s].map(f=>fname(fish(f))).join(', ')),ok=!noC.size&&!noP.size,prof=rev-cost-loss-oil;
   const tile=(k,v,c)=>`<div class="tile${String(v).length>13?' sm':''}" style="--c:${c}"><small>${t(k)}</small><b>${v}</b></div>`;
   // the thin bar shows the share compared with the biggest row
   const row=(n,x,u,c,max)=>`<div class="rrow go" ${c}><span>${n}<small>${t('r_ord',{n:x.ids.size})}</small><i class="bar"><i style="width:${max?Math.round((x.s||0)/max*100):0}%"></i></i></span><b>${fm(x.s)}<small>${fkg(x.kg)} ${u}</small></b></div>`;
@@ -113,8 +114,8 @@ function repHTML(){const[a,b]=PER[per],from=dayAgo(a),to=dayAgo(b),os=S.orders.f
   const app=os.filter(o=>o.src==='app').length,dd=k=>k.split('-').reverse().join('.'),gs=[...G].sort((x,y)=>x[0]<y[0]?1:-1);
   return`<div class="per">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" aria-pressed="${k===per}" data-a="per" data-v="${k}">${t(k==='d0'?'today':k)}</button>`).join('')}</div><p class="total">${from===to?dd(from):dd(from)+' – '+dd(to)}</p>${!os.length&&!mv.length?`<p class="empty">${t('r_no')}</p>`:`
   ${noP.size?`<p class="note">${t('nopr',{f:names(noP)})}</p>`:''}${noC.size?`<p class="note">${t('nocost',{f:names(noC)})}</p>`:''}
-  <div class="tiles main">${tile('r_rev',fm(rev),HUE[1])}${ok?tile('r_prof',fm(prof),prof<0?HUE[3]:HUE[5])+tile('cost',fm(cost),HUE[2])+(loss?tile('r_loss',fm(loss),HUE[3]):''):''}${tile('r_buy',fm(buy),HUE[4])}</div>
-  <div class="tiles">${tile('r_n',os.length,HUE[0])}${tile('r_kg',fkg(kg)+' '+t('kg'),HUE[0])}${tile('r_app',app,HUE[7])}${tile('r_desk',os.length-app,HUE[7])}</div>
+  <div class="tiles main">${tile('r_rev',fm(rev),HUE[1])}${ok?tile('r_prof',fm(prof),prof<0?HUE[3]:HUE[5])+tile('cost',fm(cost),HUE[2])+(loss?tile('r_loss',fm(loss),HUE[3]):''):''}${oils.length?tile('r_oil',fm(oil),HUE[6]):''}${tile('r_buy',fm(buy),HUE[4])}</div>
+  <div class="tiles">${tile('r_n',os.length,HUE[0])}${tile('r_kg',fkg(kg)+' '+t('kg'),HUE[0])}${oils.length?tile('r_oill',fkg(oilL)+' '+t('ltr'),HUE[6])+tile('r_oilkg',kg?fkg(Math.round(oilL/kg*100)/100)+' '+t('ltr'):'—',HUE[6]):''}${tile('r_app',app,HUE[7])}${tile('r_desk',os.length-app,HUE[7])}</div>
   ${items(false)?`<h2 class="day">${t('r_fish')}</h2><section class="rep">${items(false)}</section>`:''}${items(true)?`<h2 class="day">${t('extra')}</h2><section class="rep">${items(true)}</section>`:''}
   ${from===to||!os.length?'':`<h2 class="day">${t('r_day')}</h2><section class="rep">${gs.map(([k,x])=>row(dd(k),x,t('kg'),'',top(gs))).join('')}</section>`}`}`}
 function listHTML(){
@@ -128,29 +129,34 @@ function listHTML(){
   const g={};for(const o of S.orders)if(o.st==='done')(g[dkey(o.done)]??=[]).push(o);
   const ks=Object.keys(g).sort().reverse();if(!ks.length)return`<p class="empty">${t('none_d')}</p>`;
   return ks.slice(0,days).map(k=>`<h2 class="day">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</h2><p class="total">${t('total')}: ${sums(g[k])}</p>`+g[k].sort((a,b)=>b.done-a.done).map(orderHTML).join('')).join('')+(ks.length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}
+/* stock groups; items with u:1 are used in the kitchen and never sold */
+const GRP=['fish_b','extra','oil_h'],grpOf=f=>f.u?'oil_h':f.x?'extra':'fish_b';
 const mvTxt=m=>{const f=fish(m.f)||{};return(m.q>0?'+':'−')+sq(f,Math.abs(m.q))};
 function stockHTML(){const ms=S.moves.filter(m=>m.st==='ok').sort((a,b)=>b.at-a.at),g={};for(const m of ms)(g[dkey(m.at)]??=[]).push(m);
-  return`${lowHTML()}${[false,true].map(x=>{const fs=S.fish.filter(f=>!f.off&&!!f.x===x);return`<h2 class="day">${t(x?'extra':'fish_b')}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<button class="rrow go" ${col(f.id)} data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button>`}).join('')}</section>`:''}<button class="btn full mt" data-a="newi" data-v="${x?1:''}">${t(x?'nx':'nf')}</button>`}).join('')}
-  <h2 class="day">${t('hist')}</h2>${!ms.length?`<p class="empty">${t('hist_0')}</p>`:Object.keys(g).slice(0,days).map(k=>`<p class="total">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</p><section class="rep mb">${g[k].map(m=>{const f=fish(m.f)||{};return`<div class="rrow go" ${col(m.f)}><span>${esc(fname(fish(m.f)))}<small>${t('m_'+m.k)} · ${hm(m.at)}${m.k==='in'?` · ${fm(m.pr)} / ${su(f)}`:''}</small></span><b>${mvTxt(m)}${m.k==='in'?`<small>${fm(m.q*m.pr)}</small>`:''}</b><button class="btn ic del" data-a="mdel" data-v="${m.id}" aria-label="${t('del')}">${svg('del')}</button></div>`}).join('')}</section>`).join('')+(Object.keys(g).length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}`}
+  return`${lowHTML()}${GRP.map(x=>{const fs=S.fish.filter(f=>!f.off&&grpOf(f)===x);if(x==='oil_h'&&!fs.length)return'';return`<h2 class="day">${t(x)}</h2>${fs.length?`<section class="rep">${fs.map(f=>{const s=stk(f.id);return`<button class="rrow go" ${col(f.id)} data-a="item" data-v="${esc(f.id)}"><span>${esc(fname(f))}${f.u?'':`<small class="${priceOf(f)?'':'lowt'}">${priceOf(f)||t('no_pr')}</small>`}${typeof f.c==='number'?`<small>${t('cost')}: ${fm(f.c)}</small>`:''}<small>${!s?t('no_mv'):s.n<=0?t('out'):s.s?t('s_low'):f.v&&!f.u?t('left',{n:s.n+' '+t('pcs')}):''}</small></span><b class="${s&&s.s?'lowt':''}">${s?sq(f,s.l):'—'}</b>${svg('go')}</button>`}).join('')}</section>`:''}${x==='oil_h'?fs.map(f=>`<button class="btn full mt" data-a="use" data-v="${esc(f.id)}">${t('use_b')}</button>`).join(''):`<button class="btn full mt" data-a="newi" data-v="${x==='extra'?1:''}">${t(x==='extra'?'nx':'nf')}</button>`}`}).join('')}
+  <h2 class="day">${t('hist')}</h2>${!ms.length?`<p class="empty">${t('hist_0')}</p>`:Object.keys(g).slice(0,days).map(k=>`<p class="total">${k===dkey(Date.now())?t('today'):k.split('-').reverse().join('.')}</p><section class="rep mb">${g[k].map(m=>{const f=fish(m.f)||{};return`<div class="rrow go" ${col(m.f)}><span>${esc(fname(fish(m.f)))}<small>${t('m_'+m.k)} · ${hm(m.at)}${m.k==='in'?` · ${fm(m.pr)} / ${su(f)}`:''}</small></span><b>${mvTxt(m)}${m.k!=='adj'?`<small>${fm(Math.abs(m.q*m.pr))}</small>`:''}</b><button class="btn ic del" data-a="mdel" data-v="${m.id}" aria-label="${t('del')}">${svg('del')}</button></div>`}).join('')}</section>`).join('')+(Object.keys(g).length>days?`<button class="btn full" data-a="days">${t('older')}</button>`:'')}`}
 /* M: the delivery or recount being written */
 let M=null;
 const num3=s=>{s=String(s).replace(/\s/g,'').replace(',','.');return/^(\d+\.?\d*|\.\d+)$/.test(s)&&+s<100000?Math.round(+s*1000)/1000:null};
 const mSum=()=>{const q=num3(M.q),p=M.pr.replace(/\D/g,'');return M.k==='in'&&q&&p?' · '+fm(q*p):''};
-const mvHTML=()=>{const f=fish(M.f),its=S.fish.filter(x=>!x.off&&(M.k==='in'||stk(x.id)));return`<div class="sheet">${sheetHead(t('m_'+M.k))}<div class="body"><div class="in">${its.length?[false,true].map(e=>{const g=its.filter(x=>!!x.x===e);return!g.length?'':`<h2>${t(e?'extra':'fish_b')}</h2><div class="kinds">${g.map(x=>`<button class="${x.id===M.f?'on':''}" ${col(x.id)} aria-pressed="${x.id===M.f}" data-a="mf" data-v="${esc(x.id)}">${esc(fname(x))}${stk(x.id)?`<small>${t('left',{n:sq(x,stk(x.id).l)})}</small>`:''}</button>`).join('')}</div>`}).join(''):`<p class="total">${t('hist_0')}</p>`}
-  ${f?`<section class="card mt2" ${col(f.id)}><label for="mq">${t('q_'+M.k)}</label><div class="field"><input id="mq" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(M.q)}"><span>${su(f)}</span></div>${M.k==='in'?`<label for="mp">${t('buy',{u:su(f)})}</label><div class="field"><input id="mp" inputmode="numeric" autocomplete="off" value="${esc(M.pr)}"><span>${t('sum')}</span></div>`:`<p class="total mt">${t('adj_h',{n:sq(f,stk(f.id).l)})}</p>`}</section>`:''}</div></div>
+const mvHTML=()=>{const f=fish(M.f),its=S.fish.filter(x=>!x.off&&(M.k==='use'?x.u:M.k==='in'||stk(x.id)));return`<div class="sheet">${sheetHead(t(M.k==='use'?'use_b':'m_'+M.k))}<div class="body"><div class="in">${M.k==='use'&&its.length<2?'':its.length?GRP.map(e=>{const g=its.filter(x=>grpOf(x)===e);return!g.length?'':`<h2>${t(e)}</h2><div class="kinds">${g.map(x=>`<button class="${x.id===M.f?'on':''}" ${col(x.id)} aria-pressed="${x.id===M.f}" data-a="mf" data-v="${esc(x.id)}">${esc(fname(x))}${stk(x.id)?`<small>${t('left',{n:sq(x,stk(x.id).l)})}</small>`:''}</button>`).join('')}</div>`}).join(''):`<p class="total">${t('hist_0')}</p>`}
+  ${f?`<section class="card mt2" ${col(f.id)}><label for="mq">${t('q_'+M.k)}</label><div class="field"><input id="mq" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(M.q)}"><span>${su(f)}</span></div>${M.k==='in'?`<label for="mp">${t('buy',{u:su(f)})}</label><div class="field"><input id="mp" inputmode="numeric" autocomplete="off" value="${esc(M.pr)}"><span>${t('sum')}</span></div>`:`<p class="total mt">${t(M.k==='use'?'use_h':'adj_h',{n:sq(f,stk(f.id).l)})}</p>`}</section>`:''}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="msave">${t('save')}<span id="ms">${mSum()}</span></button></div></div></div>`};
-function saveMove(){const f=fish(M.f);if(!f)return toast(t('e_item'),1);
+function saveMove(yes){const f=fish(M.f);if(!f)return toast(t('e_item'),1);
   const q=num3(M.q),s=stk(f.id),v=f.v||1,now=Date.now();let m;
-  if(q===null||M.k==='in'&&!q){$('#mq').focus();return toast(t('e_q'),1)}
+  if(q===null||M.k!=='adj'&&!q){$('#mq').focus();return toast(t('e_q'),1)}
   if(M.k==='in'){const d=M.pr.replace(/\D/g,'');if(!d){$('#mp').focus();return toast(t('e_buy'),1)}
     // average of what is left and what has come, so the total cost stays right
     const pr=+d,l=s?Math.max(0,s.l):0,c0=typeof f.c==='number'?f.c:null,c1=Math.round((c0!==null&&l>0?(l*c0/v+q*pr)/(l+q):pr)*v);
     m={k:'in',q,pr,c0,c1}}
+  else if(M.k==='use'){if(typeof f.c!=='number')return toast(t('nocost',{f:fname(f)}),1);
+    if(q>s.l+1e-9&&yes!==true){ask={m:t('q_uover',{n:sq(f,Math.max(0,s.l))}),b:t('save'),ok:1,f:()=>saveMove(true)};return render()}
+    m={k:'use',q:-q,pr:Math.round(f.c/v),c0:null,c1:null}}
   else{if(!online||Object.keys(S.dirty).length||Object.keys(S.mdirty).length)return toast(t('e_wait'),1);
     const d=Math.round((q-s.l)*1000)/1000;if(!d)return shut();m={k:'adj',q:d,pr:Math.round((f.c||0)/v),c0:null,c1:null}}
   m={id:newId(),f:f.id,at:now,st:'ok',...m};
   if(commit(()=>{S.moves.push(m);S.mdirty[m.id]=1;if(m.k==='in'){fish(m.f).c=m.c1;S.cfgDirty=(S.cfgDirty||0)+1}
-    const o=S.stock[m.f],l=(o?o.l:0)+m.q,n=f.x?Math.floor(Math.max(0,l)/v):Math.max(0,l);S.stock[m.f]={l,n,s:n<=0?2:f.m&&l<=f.m?1:0}})){shut();toast(t('s_'+m.k,{f:fname(f),n:sq(f,q)}))}}
+    const o=S.stock[m.f],l=(o?o.l:0)+m.q,n=f.x&&!f.u?Math.floor(Math.max(0,l)/v):Math.max(0,l);S.stock[m.f]={l,n,s:n<=0?2:f.m&&l<=f.m?1:0}})){shut();toast(t('s_'+m.k,{f:fname(f),n:sq(f,q)}))}}
 function delMove(id){commit(()=>{const m=S.moves.find(x=>x.id===id),f=m&&fish(m.f);if(!m)return;m.st='del';S.mdirty[id]=(S.mdirty[id]||0)+1;
   if(f&&m.k==='in'&&f.c===m.c1){if(m.c0===null)delete f.c;else f.c=m.c0;S.cfgDirty=(S.cfgDirty||0)+1}});render()}
 const sheetHead=h=>`<header><div class="in"><h1>${h}</h1><button data-a="close" aria-label="${t('close')}">${svg('x')}</button></div></header>`;
@@ -161,9 +167,9 @@ const dec=(f,k,n,u)=>`<label>${n}<div class="field"><input data-q="${k}" data-v=
 /* I: the item opened from the stock, {id} or {x} for a new one. Every field is saved as soon as it is left. */
 let I=null;
 const itemHTML=()=>{const f=I.id&&fish(I.id),x=f?!!f.x:I.x,k=x?'nx':'nf';return`<div class="sheet">${sheetHead(t(f?'goods':k))}<div class="body"><div class="in">${f?`
-  <section class="card" ${col(f.id)}><label for="inm">${t('iname')}</label><div class="frow"><div class="field"><input id="inm" data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}"></div><button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button></div><p class="total">${t('fish_h')}</p></section>
-  <section class="card" style="--c:${HUE[5]}"><div class="two">${money(f,'p',x?'price_pc':'price_kg')}${money(f,'c','cost')}</div><p class="total">${t('cost_h')}</p></section>
-  <section class="card" style="--c:${HUE[2]}"><div class="two">${dec(f,'m',t('lim'),su(f))}${f.v?dec(f,'v',t('por'),t('ltr')):''}</div>${f.v?`<p class="total">${t('por_h')}</p>`:''}</section>`
+  <section class="card" ${col(f.id)}><label for="inm">${t('iname')}</label><div class="frow"><div class="field"><input id="inm" data-f="${esc(f.id)}" maxlength="40" autocomplete="off" value="${esc(fname(f))}"></div>${f.u?'':`<button class="btn ic del" data-a="delf" data-v="${esc(f.id)}" aria-label="${t('del')}">${svg('del')}</button>`}</div><p class="total">${t('fish_h')}</p></section>
+  <section class="card" style="--c:${HUE[5]}">${f.u?money(f,'c','cost'):`<div class="two">${money(f,'p',x?'price_pc':'price_kg')}${money(f,'c','cost')}</div>`}<p class="total">${t('cost_h')}</p></section>
+  <section class="card" style="--c:${HUE[2]}"><div class="two">${dec(f,'m',t('lim'),su(f))}${f.v&&!f.u?dec(f,'v',t('por'),t('ltr')):''}</div>${f.v&&!f.u?`<p class="total">${t('por_h')}</p>`:''}</section>`
   :`<section class="card"><label for="${k}">${t('iname')}</label><div class="field"><input id="${k}" maxlength="40" autocomplete="off" value="${esc(I.n||'')}"></div>${x?`<h2>${t('kept')}</h2><div class="per two">${[0,1].map(l=>`<button class="${!!I.l===!!l?'on':''}" aria-pressed="${!!I.l===!!l}" data-a="liq" data-v="${l||''}">${t(l?'in_l':'in_p')}</button>`).join('')}</div>`:''}</section>`}</div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="${f?'close':'addf'}" data-v="${k}">${t(f?'save':'addf')}</button></div></div></div>`};
 const potIn=(k,u)=>`<label>${t('pot_'+k)}<div class="field"><input data-p="${k}" inputmode="decimal" autocomplete="off" maxlength="5" value="${fkg(pot()[k])}"><span>${u}</span></div></label>`;
@@ -231,7 +237,7 @@ function askStart(id,msg){const o=order(id),n=Date.now();if(!o||o.want<=n)return
     f:at=>{const n=Date.now();move(id,o=>{o.st='open';o.rdy=o.want;o.start=Math.max(at,n);o.cook=at<=n?n:null},at<=n?'s_go':msg)}};render()}
 Object.assign(A,{
  login,tab:v=>{tab=v;scrollTo(0,0);render()},per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
- mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:saveMove,
+ mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:()=>saveMove(),use:v=>{if(!stk(v))return toast(t('e_use',{f:fname(fish(v))}),1);M={k:'use',f:v,q:'',pr:''};openSheet('mv');$('#mq').focus()},
  mdel:v=>{const m=S.moves.find(x=>x.id===v);ask={m:t('q_mv',{f:fname(fish(m.f)),n:mvTxt(m)}),b:t('del'),f:()=>{delMove(v);toast(t('s_mdel',{f:fname(fish(m.f)),n:mvTxt(m)}))}};render()},
  addf:addFish,liq:v=>{I.n=$('#nx').value;I.l=!!v;render()},item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
  edit:v=>openForm(order(v)),
