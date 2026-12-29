@@ -62,6 +62,16 @@ buy:['1 {u} учун харид нархи','1 {u} uchun xarid narxi','Цена 
 lim:['Эслатиш қолдиғи','Eslatish qoldig‘i','Напомнить при остатке','Remind when left'],
 no_mv:['Кирим ҳали ёзилмаган','Kirim hali yozilmagan','Приход ещё не записан','No delivery recorded yet'],
 hist:['Омбор тарихи','Ombor tarixi','История склада','Stock history'],
+box_h:['Қутилар','Qutilar','Коробки','Boxes'],
+cap:['1 қутига балиқ','1 qutiga baliq','Рыбы в 1 коробку','Fish per box'],
+cap_h:['Буюртмада қутилар сони шунга қараб ўзи қўйилади, уни ўзгартириш мумкин.','Buyurtmada qutilar soni shunga qarab o‘zi qo‘yiladi, uni o‘zgartirish mumkin.','По этому числу касса сама ставит количество коробок в заказе, его можно поправить.','The number of boxes in an order is filled in from this, and it can be changed.'],
+cap_1:['1 қутига {n} гача балиқ','1 qutiga {n} gacha baliq','В 1 коробку до {n} рыбы','Up to {n} of fish per box'],
+cap_0:['1 қутига неча кг кириши кўрсатилмаган','1 qutiga necha kg kirishi ko‘rsatilmagan','Не указано, сколько кг в 1 коробке','Kilograms per box not set'],
+box_n:['Нечта қути','Nechta quti','Сколько коробок','Number of boxes'],
+box_o:['Қутилар: {n}','Qutilar: {n}','Коробок: {n}','Boxes: {n}'],
+e_box:['Қутилар сонини рақам билан киритинг','Qutilar sonini raqam bilan kiriting','Укажите количество коробок числом','Enter the number of boxes'],
+r_box:['Қутилар таннархи','Qutilar tannarxi','Расход на коробки','Cost of boxes'],
+r_boxn:['Ишлатилган қутилар','Ishlatilgan qutilar','Использовано коробок','Boxes used'],
 oil_h:['Қозон учун ёғ','Qozon uchun yog‘','Масло для казана','Oil for the pots'],
 use_b:['Қозонга қуйиш','Qozonga quyish','Залить в казан','Pour into a pot'],
 m_use:['Қозонга қуйилди','Qozonga quyildi','Залито в казан','Poured into a pot'],
@@ -372,12 +382,12 @@ const kinds=x=>S.fish.filter(f=>!f.u&&!!f.x===x&&(!f.off||D.lines.some(l=>l.f===
 const qty=l=>{const n=toKg(l.kg);return isX(l.f)&&n%1?0:n};
 const lineSum=l=>{const s=cost1(l,qty(l));return s===null?'':fm(s)};
 const btnSum=()=>{const r=total(D.lines.map(l=>({...l,kg:qty(l)})));return r.sum&&!r.no.length?' · '+fm(r.sum):''};
-const reSum=()=>{document.querySelectorAll('[data-s]').forEach(e=>{e.textContent=lineSum(D.lines[e.dataset.s])});const b=$('[data-sum]');if(b)b.textContent=btnSum()};
+const reSum=()=>{document.querySelectorAll('[data-s]').forEach(e=>{e.textContent=lineSum(D.lines[e.dataset.s])});const b=$('[data-sum]');if(b)b.textContent=btnSum();if(A.reBox)A.reBox()};
 const wlines=x=>D.lines.map((l,i)=>{if(isX(l.f)!==x)return'';const d=x?1:.5,n=t(x?'cnt':'weight');return`<div class="wline" ${col(l.f)}><div class="wtop"><b>${esc(fname(fish(l.f)))}</b><span data-s="${i}">${lineSum(l)}</span></div><div class="step"><button class="btn ic" data-a="step" data-v="${i}" data-d="-${d}" aria-label="${t('less')}">−</button><div class="field"><input data-i="kg" data-v="${i}" inputmode="${x?'numeric':'decimal'}" autocomplete="off" maxlength="7" value="${esc(l.kg)}" aria-label="${n}"><span>${unit(l.f)}</span></div><button class="btn ic" data-a="step" data-v="${i}" data-d="${d}" aria-label="${t('more')}">+</button></div></div>`}).join('');
 const hasFish=()=>D.lines.some(l=>!isX(l.f));
-const formBody=(ph,nm,xLater)=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(false)}</div>
+const formBody=(ph,nm,xLater,more='')=>`<h2>${t('kind')}</h2><div class="kinds">${kinds(false)}</div>
   ${hasFish()?`<h2>${t('weight')}</h2>`:''}${wlines(false)}
-  ${(hasFish()||!xLater)&&kinds(true)?`<h2>${t('extra')}</h2><div class="kinds">${kinds(true)}</div>${wlines(true)}`:''}
+  ${(hasFish()||!xLater)&&kinds(true)?`<h2>${t('extra')}</h2><div class="kinds">${kinds(true)}</div>${wlines(true)}`:''}${more}
   <section class="card mt2"><label for="ph">${t(ph)}</label><div class="field" id="phf"><span>+998</span><input id="ph" data-i="phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="99 999 99 99" value="${fph(D.phone)}"></div><p class="err-t" id="phe" hidden>${t('e_ph')}</p>
   <label for="nm">${t(nm)} <small>${t('opt')}</small></label><div class="field"><input id="nm" data-i="name" autocomplete="off" autocapitalize="words" maxlength="60" value="${esc(D.name)}"></div></section>${dlvHTML()}${whenHTML()}`;
 const dlvHTML=()=>`<section class="card mt2" style="--c:${HUE[4]}"><h2>${t('how')}</h2><div class="per two">${['self_','dlv'].map(k=>`<button class="${(k==='dlv')===!!D.dlv?'on':''}" aria-pressed="${(k==='dlv')===!!D.dlv}" data-a="dlv" data-v="${k==='dlv'?1:''}">${t(k)}</button>`).join('')}</div>

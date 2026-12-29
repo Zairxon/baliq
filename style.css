@@ -213,3 +213,5 @@ main .body>.card.mt2{margin-top:18px}
 .per button svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .btn.lat{background:#dcebee}
 .acts.wr{flex-wrap:wrap}.acts.wr .full{flex:1 0 100%}.acts.wr .rdy{flex:1;justify-content:center}
+.wline .wtop>.wrap{white-space:normal}
+.order .bx{margin:4px 0 0;font-size:13px;color:var(--mut)}
