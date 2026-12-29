@@ -109,6 +109,23 @@ function sums(os){const m=new Map();for(const o of os)for(const l of o.lines)m.s
   return[...m].map(([f,k])=>`${esc(fname(fish(f)))} <b>${fkg(k)} ${unit(f)}</b>`).join(', ')}
 /* Report: handed-over orders by the day they were handed over. */
 const PER={d0:[0,0],yest:[1,1],d7:[6,0],d30:[29,0]};
+/* The report for chosen days. own: {a,b} as day keys; K: the open calendar {m:first day of the month,a,b};
+   OLD: orders, moves and closed days from the database when the days are older than what is kept here. */
+let own=null,K=null,OLD=null,calBusy=false;
+const CAL0='2026-12'; // the first month with orders
+const perDays=()=>per==='own'?[own.a,own.b]:PER[per].map(dayAgo);
+const span=(a,b)=>a===b?dday(a):dday(a)+' – '+dday(b);
+function openCal(){const[a,b]=perDays();K={m:b.slice(0,7),a,b};openSheet('cal')}
+const calHTML=()=>{const[y,m]=K.m.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7,now=dkey(Date.now()),b=K.b||K.a;
+  const cells=Array.from({length:n},(_,i)=>{const k=K.m+'-'+two(i+1),end=k===K.a||k===b;return`<button class="${end?'on':k>K.a&&k<b?'mid':''}${k===now?' now':''}" ${i?'':`style="grid-column:${off+1}"`} aria-label="${dday(k)}" aria-pressed="${k>=K.a&&k<=b}" data-a="cald" data-v="${k}" ${k>now?'disabled':''}>${i+1}</button>`}).join('');
+  return`<div class="sheet">${sheetHead(t('cal_b'))}<div class="body"><div class="in"><section class="card" style="--c:${HUE[0]}"><div class="calh"><button class="btn ic prev" data-a="calm" data-v="-1" aria-label="${t('cal_p')}" ${K.m<=CAL0?'disabled':''}>${svg('go')}</button><b>${t('cal_m').split(' ')[m-1]} ${y}</b><button class="btn ic" data-a="calm" data-v="1" aria-label="${t('cal_n')}" ${K.m>=now.slice(0,7)?'disabled':''}>${svg('go')}</button></div>
+  <div class="cal">${t('cal_w').split(' ').map(w=>`<small>${w}</small>`).join('')}${cells}</div><p class="total mt">${t('cal_h')}</p></section></div></div>
+  <div class="save"><div class="in"><button class="btn pri full" data-a="calok" ${K.a&&!calBusy?'':'disabled'}>${calBusy?t('cal_l'):K.a?t('cal_ok',{d:span(K.a,b)}):t('cal_0')}</button></div></div></div>`};
+function calDay(k){if(calBusy)return;if(!K.a||K.b)K={...K,a:k,b:null};else K=k<K.a?{...K,a:k,b:K.a}:{...K,b:k};render()}
+async function calOk(){if(calBusy||!K||!K.a)return;const a=K.a,b=K.b||K.a;if(new Date(b)-new Date(a)>366*864e5)return toast(t('e_long'),1);
+  let old=null;if(a<dayAgo(57)){calBusy=true;render();try{old=await rpc('baliq_range',{p_token:S.tok,p_from:a,p_to:b});if(old.err)throw Error(old.err)}catch(e){old=0}calBusy=false;
+    if(sheet!=='cal')return;if(!old){render();return toast(t('e_net'),1)}}
+  OLD=old;own={a,b};per='own';shut();render()}
 const dayAgo=n=>{const d=new Date();return dkey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n).getTime())};
 /* Closing the day: the totals are kept in the database as they were at that moment; it can be closed again. */
 let repNow=null,closing=false,daysAt=0;
@@ -134,9 +151,9 @@ function openDay(){repHTML();const ds=S.days||[],own=(ds.find(x=>x.day===repNow.
 const dayRows=x=>[['r_rev',fm(x.rev)],...(x.prof===null?[]:[['r_prof',fm(x.prof)]]),['cost',fm(x.cost)],...(x.oil?[['r_oil',fm(x.oil)]]:[]),...(x.box?[['r_box',fm(x.box)]]:[]),...(x.loss?[['r_loss',fm(x.loss)]]:[]),['r_n',x.n],['r_kg',fkg(x.kg)+' '+t('kg')]];
 const dayHTML=()=>{repHTML();const{day,data}=repNow,un=S.orders.filter(o=>o.st==='new'||o.st==='open');return`<div class="sheet">${sheetHead(t('day_b'))}<div class="body"><div class="in">${un.length?`<p class="note">${t('day_o',{n:un.map(o=>'№ '+num(o)).join(', ')})}</p>`:''}<p class="total">${dday(day)}</p><section class="rep">${dayRows(data).map(([k,v])=>`<div class="rrow"><span>${t(k)}</span><b>${v}</b></div>`).join('')}</section><section class="card mt2" style="--c:${HUE[5]}"><h2>${t('c_h')}</h2><div class="two">${cashIn('start')}${cashIn('card')}</div><div class="two mt">${cashIn('out')}${cashIn('have')}</div><div id="cres" class="mt">${cashRes()}</div><p class="total mt">${t('c_help')}</p></section></div></div>
   <div class="save"><div class="in"><button class="btn pri full" data-a="closeday">${t('day_b')}</button></div></div></div>`};
-const dayCard=()=>{const d=(S.days||[]).find(x=>x.day===repNow.day);return!d?`<button class="btn full mb" data-a="day">${t('day_b')}</button>`:`<section class="card mb" style="--c:${HUE[5]}"><b>${t('day_c',{d:dday(d.day),h:hm(d.at)})}</b>${d.data.cash?`<p class="total mt">${diffTxt(d.data.rev,d.data.cash)}</p>`:''}${JSON.stringify(dayRows(d.data))===JSON.stringify(dayRows(repNow.data))?'':`<p class="total mt">${t('day_ch',{n:fm(d.data.rev)})}</p>`}<button class="btn full mt" data-a="day">${t('day_a')}</button></section>`};
-const daysHTML=()=>!(S.days||[]).length?'':`<h2 class="day">${t('day_h')}</h2><section class="rep">${S.days.slice(0,days).map(d=>`<div class="rrow"><span>${dday(d.day)}<small>${hm(d.at)} · ${t('r_ord',{n:d.data.n})}</small>${d.data.cash?`<small class="${d.data.cash.have<must(d.data.rev,d.data.cash)?'lowt':''}">${diffTxt(d.data.rev,d.data.cash)}</small>`:''}</span><b>${fm(d.data.rev)}${d.data.prof===null?'':`<small>${t('r_prof')}: ${fm(d.data.prof)}</small>`}</b></div>`).join('')}</section>`;
-function repHTML(){const[a,b]=PER[per],from=dayAgo(a),to=dayAgo(b),os=S.orders.filter(o=>o.st==='done'&&dkey(o.done)>=from&&dkey(o.done)<=to),mv=S.moves.filter(m=>m.st==='ok'&&dkey(m.at)>=from&&dkey(m.at)<=to);
+const dayCard=list=>{const d=list.find(x=>x.day===repNow.day),can=repNow.day>=dayAgo(1);return!d?!can?'':`<button class="btn full mb" data-a="day">${t('day_b')}</button>`:`<section class="card mb" style="--c:${HUE[5]}"><b>${t('day_c',{d:dday(d.day),h:hm(d.at)})}</b>${d.data.cash?`<p class="total mt">${diffTxt(d.data.rev,d.data.cash)}</p>`:''}${JSON.stringify(dayRows(d.data))===JSON.stringify(dayRows(repNow.data))?'':`<p class="total mt">${t('day_ch',{n:fm(d.data.rev)})}</p>`}${can?`<button class="btn full mt" data-a="day">${t('day_a')}</button>`:''}</section>`};
+const daysHTML=list=>!list.length?'':`<h2 class="day">${t('day_h')}</h2><section class="rep">${list.map(d=>`<div class="rrow"><span>${dday(d.day)}<small>${hm(d.at)} · ${t('r_ord',{n:d.data.n})}</small>${d.data.cash?`<small class="${d.data.cash.have<must(d.data.rev,d.data.cash)?'lowt':''}">${diffTxt(d.data.rev,d.data.cash)}</small>`:''}</span><b>${fm(d.data.rev)}${d.data.prof===null?'':`<small>${t('r_prof')}: ${fm(d.data.prof)}</small>`}</b></div>`).join('')}</section>`;
+function repHTML(){const[from,to]=perDays(),src=per==='own'&&OLD||S,cl=(src.days||[]).filter(d=>d.day>=from&&d.day<=to),os=src.orders.filter(o=>o.st==='done'&&dkey(o.done)>=from&&dkey(o.done)<=to),mv=src.moves.filter(m=>m.st==='ok'&&dkey(m.at)>=from&&dkey(m.at)<=to);
   const oils=mv.filter(m=>m.k==='use'),oil=-oils.reduce((s,m)=>s+Math.round(m.q*m.pr),0),oilL=-oils.reduce((s,m)=>s+m.q,0);
   const buy=mv.reduce((s,m)=>s+(m.k==='in'?Math.round(m.q*m.pr):0),0),loss=-mv.reduce((s,m)=>s+(m.k==='adj'?Math.round(m.q*m.pr):0),0);
   const add=(m,k,kg,id,s)=>{const x=m.get(k)||{kg:0,s:0,ids:new Set()};x.kg+=kg;x.s+=s;x.ids.add(id);m.set(k,x)},F=new Map(),G=new Map(),noP=new Set(),noC=new Set();let rev=0,cost=0,kg=0,bn=0,bc=0;
@@ -152,12 +169,12 @@ function repHTML(){const[a,b]=PER[per],from=dayAgo(a),to=dayAgo(b),os=S.orders.f
   const row=(n,x,u,c,max)=>`<div class="rrow go" ${c}><span>${n}<small>${t('r_ord',{n:x.ids.size})}</small><i class="bar"><i style="width:${max?Math.round((x.s||0)/max*100):0}%"></i></i></span><b>${fm(x.s)}<small>${fkg(x.kg)} ${u}</small></b></div>`;
   const top=m=>Math.max(0,...m.map(x=>x[1].s)),items=x=>{const r=[...F].filter(([f])=>isX(f)===x).sort((a,b)=>b[1].s-a[1].s||b[1].kg-a[1].kg);return r.map(([f,v])=>row(esc(fname(fish(f))),v,unit(f),col(f),top(r))).join('')};
   const app=os.filter(o=>o.src==='app').length,dd=k=>k.split('-').reverse().join('.'),gs=[...G].sort((x,y)=>x[0]<y[0]?1:-1);
-  return`<div class="per">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" aria-pressed="${k===per}" data-a="per" data-v="${k}">${t(k==='d0'?'today':k)}</button>`).join('')}</div><p class="total">${from===to?dd(from):dd(from)+' – '+dd(to)}</p>${!os.length&&!mv.length?`<p class="empty">${t('r_no')}</p>`:`
+  return`<div class="per">${Object.keys(PER).map(k=>`<button class="${k===per?'on':''}" aria-pressed="${k===per}" data-a="per" data-v="${k}">${t(k==='d0'?'today':k)}</button>`).join('')}</div><button class="btn full calb${per==='own'?' on':''}" data-a="cal">${svg('cal')}<span>${per==='own'?span(from,to):t('cal_b')}</span></button>${per==='own'?'':`<p class="total">${span(from,to)}</p>`}${!os.length&&!mv.length?`<p class="empty">${t('r_no')}</p>`:`
   ${noP.size?`<p class="note">${t('nopr',{f:names(noP)})}</p>`:''}${noL.size?`<p class="note">${t('por_need',{f:names(noL)})}</p>`:''}${noK.size?`<p class="note">${t('nocost',{f:names(noK)})}</p>`:''}
   <div class="tiles main">${tile('r_rev',fm(rev),HUE[1])}${ok?tile('r_prof',fm(prof),prof<0?HUE[3]:HUE[5])+tile('cost',fm(cost),HUE[2])+(loss?tile('r_loss',fm(loss),HUE[3]):''):''}${oils.length?tile('r_oil',fm(oil),HUE[6]):''}${bn?tile('r_box',fm(bc),HUE[7]):''}${tile('r_buy',fm(buy),HUE[4])}</div>
-  ${from===to?dayCard():''}<div class="tiles">${tile('r_n',os.length,HUE[0])}${tile('r_kg',fkg(kg)+' '+t('kg'),HUE[0])}${oils.length?tile('r_oill',fkg(oilL)+' '+t('ltr'),HUE[6])+tile('r_oilkg',kg?fkg(Math.round(oilL/kg*100)/100)+' '+t('ltr'):'—',HUE[6]):''}${bn?tile('r_boxn',bn,HUE[7]):''}${tile('r_app',app,HUE[7])}${tile('r_desk',os.length-app,HUE[7])}</div>
+  ${from===to?dayCard(cl):''}<div class="tiles">${tile('r_n',os.length,HUE[0])}${tile('r_kg',fkg(kg)+' '+t('kg'),HUE[0])}${oils.length?tile('r_oill',fkg(oilL)+' '+t('ltr'),HUE[6])+tile('r_oilkg',kg?fkg(Math.round(oilL/kg*100)/100)+' '+t('ltr'):'—',HUE[6]):''}${bn?tile('r_boxn',bn,HUE[7]):''}${tile('r_app',app,HUE[7])}${tile('r_desk',os.length-app,HUE[7])}</div>
   ${items(false)?`<h2 class="day">${t('r_fish')}</h2><section class="rep">${items(false)}</section>`:''}${items(true)?`<h2 class="day">${t('extra')}</h2><section class="rep">${items(true)}</section>`:''}
-  ${from===to||!os.length?'':`<h2 class="day">${t('r_day')}</h2><section class="rep">${gs.map(([k,x])=>row(dd(k),x,t('kg'),'',top(gs))).join('')}</section>`}`}${from===to?'':daysHTML()}`}
+  ${from===to||!os.length?'':`<h2 class="day">${t('r_day')}</h2><section class="rep">${gs.map(([k,x])=>row(dd(k),x,t('kg'),'',top(gs))).join('')}</section>`}`}${from===to?'':daysHTML(cl)}`}
 function listHTML(){
   if(tab==='rep')return repHTML();
   if(tab==='stock')return stockHTML();
@@ -234,7 +251,7 @@ function render(){const b=$('.body'),y=b?b.scrollTop:0,n=S.orders.filter(o=>o.st
   ${updHTML()}${online?'':`<p class="note">${t('off')}</p>`}${pushCard()}${tab==='open'?lowHTML():''}
   <div class="tabs"><button class="${tab==='open'?'on':''}" data-a="tab" data-v="open">${t('open')}${n?' · '+n:''}</button><button class="${tab==='done'?'on':''}" data-a="tab" data-v="done">${t('done')}</button><button class="${tab==='rep'?'on':''}" data-a="tab" data-v="rep">${t('rep')}</button><button class="${tab==='stock'?'on':''}" data-a="tab" data-v="stock">${t('stock')}</button></div>${listHTML()}</main>
   <div class="dock"><div class="in">${tab==='stock'?`<div class="two"><button class="btn" data-a="mv" data-v="adj">${t('m_adj')}</button><button class="btn pri" data-a="mv" data-v="in">${t('m_in')}</button></div>`:`<button class="btn pri full" data-a="new">${t('add')}</button>`}</div></div>`}</div>
-  <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():sheet==='mv'?mvHTML():sheet==='item'?itemHTML():sheet==='day'?dayHTML():''}</div>${dlgHTML()}`;
+  <div ${d?'inert':''}>${sheet==='form'?formHTML():sheet==='set'?setHTML():sheet==='mv'?mvHTML():sheet==='item'?itemHTML():sheet==='day'?dayHTML():sheet==='cal'?calHTML():''}</div>${dlgHTML()}`;
   const b2=$('.body');if(b2)b2.scrollTop=y;if(D&&D.bad)phMark();dueShown=dueKey();wheels()}
 /* The phone's Back button closes the open window instead of leaving the app. */
 const snap=()=>JSON.stringify([D.lines,D.phone,D.name,D.dlv,D.want,D.box]);
@@ -281,7 +298,7 @@ function askStart(id,msg){const o=order(id),n=Date.now();if(!o||o.want<=n)return
     f:at=>{const n=Date.now();move(id,o=>{o.st='open';pack(o);o.rdy=o.want;o.start=Math.max(at,n);o.cook=at<=n?n:null},at<=n?'s_go':msg)}};render()}
 Object.assign(A,{
  reBox:()=>{const i=$('#bx');if(i&&D.box===null)i.value=formAuto()},boxs:v=>{D.box=String(Math.min(999,Math.max(0,(boxVal()||0)+ +v)));$('#bx').value=D.box},
- login,tab:v=>{tab=v;scrollTo(0,0);render();if(v==='rep'&&Date.now()-daysAt>6e4)getDays()},day:openDay,closeday:closeDay,per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
+ login,tab:v=>{tab=v;scrollTo(0,0);render();if(v==='rep'&&Date.now()-daysAt>6e4)getDays()},day:openDay,cal:openCal,cald:calDay,calok:calOk,calm:v=>{const[y,m]=K.m.split('-');K.m=dkey(new Date(+y,+m-1+ +v,1).getTime()).slice(0,7);render()},closeday:closeDay,per:v=>{per=v;render()},days:()=>{days+=30;render()},new:()=>openForm(),set:()=>openSheet('set'),close:tryClose,save:()=>saveForm(),
  mv:v=>{M={k:v,f:null,q:'',pr:''};openSheet('mv')},mf:v=>{M.f=v;render();$('#mq').focus()},msave:()=>saveMove(),use:v=>{if(!stk(v))return toast(t('e_use',{f:fname(fish(v))}),1);M={k:'use',f:v,q:'',pr:''};openSheet('mv');$('#mq').focus()},
  mdel:v=>{const m=S.moves.find(x=>x.id===v);ask={m:t('q_mv',{f:fname(fish(m.f)),n:mvTxt(m)}),b:t('del'),f:()=>{delMove(v);toast(t('s_mdel',{f:fname(fish(m.f)),n:mvTxt(m)}))}};render()},
  addf:addFish,liq:v=>{I.n=$('#nx').value;I.l=!!v;render()},item:v=>{I={id:v};openSheet('item')},newi:v=>{I={x:!!v};openSheet('item');$(v?'#nx':'#nf').focus()},
